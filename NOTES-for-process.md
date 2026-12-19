@@ -78,3 +78,6 @@ Raw notes only. PROCESS.md is written in step 12.
   7. Student name smaller (24px) than before, so the page title stays the top heading.
 - Asked the person (decision D138 is theirs): where the "Needs help | All students" switch goes.
 - Checked: tests 10 of 10, contrast 33 of 33, no console errors, Mark as wrong + Undo still work.
+
+## View switch place (19 Dec)
+- Person chose option 3: "Needs help | All students" in the middle of the page header (like Apple Calendar Day/Week/Month). Replaces D138 (right side). Same clicks.
