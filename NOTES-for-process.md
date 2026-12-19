@@ -81,3 +81,4 @@ Raw notes only. PROCESS.md is written in step 12.
 
 ## View switch place (19 Dec)
 - Person chose option 3: "Needs help | All students" in the middle of the page header (like Apple Calendar Day/Week/Month). Replaces D138 (right side). Same clicks.
+- Switch words: "Needs help | All students" -> "Flagged (5) | All students (32)". Reason: "Needs help" repeated the title; counts show what each view holds. Person approved (19 Dec). Count = needs help now + to watch.
