@@ -248,7 +248,11 @@ function route(){const h=location.hash.slice(1).toLowerCase();let m;
   else if((m=h.match(/^(g\d)-mail$/))&&G[m[1].toUpperCase()]&&(nowByGroup(m[1].toUpperCase()).length||watchByGroup(m[1].toUpperCase()).length)){st.view='help';st.mail={key:h,e:groupMail(m[1].toUpperCase())}}
   else if(h==='quiz-mail'&&R.classLow.Q4){st.view='help';st.page='tasks';st.mail={key:h,e:draftQuiz()}}
   else{st.view='help';st.page='student';st.tab='sum';st.mail=null;if(!S[st.sel])st.sel=(inLevel('now')[0]||flagged[0]||{st:{}}).st.id}
-  render();if(!st.mail&&!st.keepScroll)window.scrollTo(0,0);st.keepScroll=false}
+  render();
+  // phone layout: the list is above the student page, so after a tap on a student, scroll to that page (not to the top)
+  const mainEl=$('#main');if(!st.mail&&!st.keepScroll){if(routed&&narrow()&&st.view==='help'&&st.page==='student'&&mainEl)mainEl.scrollIntoView();else window.scrollTo(0,0)}
+  st.keepScroll=false;routed=true}
+let routed=false;const narrow=()=>window.matchMedia('(max-width: 899px)').matches;
 window.addEventListener('hashchange',route);
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&st.mail){closeMail();return}

@@ -109,3 +109,15 @@ Raw notes only. PROCESS.md is written in step 12.
   Open point: "offer more time" - the grading policy says quizzes close at the deadline and late assignments
   are accepted only up to 3 days. The data has an extension_until field, so the teacher can give extensions,
   but a missed quiz may not be reopened. This wording comes from v4 ("Offer an extension") and was kept.
+
+## Responsive (19 Dec)
+- Person asked: "make it responsive". Before, the page had a fixed minimum width of 1180 px.
+- Laptop (wider than 1100 px): same as before.
+- Small laptop (900 to 1100 px): narrower list, headers wrap.
+- Tablet and phone (under 900 px): list on top, student page below. After a tap on a student,
+  the page scrolls to that student (a small JS change, only on narrow screens).
+- Phone (under 768 px): course tabs scroll sideways, email panel is full screen, buttons are full width,
+  "Data from ..." is hidden in the top bar.
+- AI mistake: first try had a JavaScript error (a variable name used twice), so the page stayed on "Loading".
+  Found in the browser console, fixed before commit.
+- Checked at 375, 768, 1024 and 1440 px wide in the browser. Not checked on a real phone.
