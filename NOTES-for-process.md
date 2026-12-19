@@ -101,3 +101,11 @@ Raw notes only. PROCESS.md is written in step 12.
   - Missing items: one per line with "due <date>", easier to scan than one long sentence.
   - Online weeks written in time order: weeks 1 to 4 first, then weeks 5 to 7.
   Same actions, same buttons, same emails.
+- Fact check of every "Why" line against course.json (asked by the coordinator). AI mistake: the TA line said
+  "Petar sees Daniel in the lab every week". The data has the lab time and the TA, not who comes to the lab.
+  Now: "Petar runs Daniel's lab every week (Tuesdays 14:00)." Other lines match the data
+  (Nour and Ivan: 4 items each, Lea: 2; Daniel 189 -> 79, Milica 174 -> 79 minutes a week).
+  "Missing work is the most urgent flag" is our rule (flag order, our assumption), not a fact from the data.
+  Open point: "offer more time" - the grading policy says quizzes close at the deadline and late assignments
+  are accepted only up to 3 days. The data has an extension_until field, so the teacher can give extensions,
+  but a missed quiz may not be reopened. This wording comes from v4 ("Offer an extension") and was kept.

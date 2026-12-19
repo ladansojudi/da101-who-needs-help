@@ -38,7 +38,7 @@ function sug(r){ // suggested action (our assumption, see D44, D61)
   if(f.type==='quiet'){
     const lo=L.find(x=>x.type==='low');
     return {short:`ask ${ta} to check in`,title:`Ask ${ta} (TA) to check in with ${nm} in the lab.`,
-      why:(L.length===1?'Online time dropped, and this is the only flag, so a light check is enough. ':'Online time dropped. This is the most urgent flag. ')+`${ta} sees ${nm} in the lab every week (${g.lab}).`,
+      why:(L.length===1?'Online time dropped, and this is the only flag, so a light check is enough. ':'Online time dropped. This is the most urgent flag. ')+`${ta} runs ${nm}'s lab every week (${g.lab}).`,
       main:{k:'ta',label:`Email ${ta} (TA)`},alt:{k:'student',label:'Email '+nm},
       other:lo?`Invite ${nm} to office hours (for the low ${lo.mid?'midterm':'quiz results'}).`:''};
   }
