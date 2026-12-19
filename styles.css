@@ -110,3 +110,8 @@ table.all tr.grp th{background:#f5f5f7;color:#424245}
 
 /* view switch centred in the page header (person chose, 19 Dec) */
 .subbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+
+/* inner page tabs: lighter than the main view switch, so the levels look different */
+.utabs{display:flex;gap:18px;align-self:flex-end}.utabs a{padding:6px 0;font-size:13px;font-weight:500;color:#636366;border-bottom:2px solid transparent}.utabs a:hover{text-decoration:none;color:#1d1d1f}.utabs a.on{color:#1d1d1f;border-bottom-color:#1d1d1f}
+/* calmer side list: no coloured rings, one grey line per student */
+.item{padding:9px 12px}

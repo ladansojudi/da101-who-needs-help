@@ -82,3 +82,10 @@ Raw notes only. PROCESS.md is written in step 12.
 ## View switch place (19 Dec)
 - Person chose option 3: "Needs help | All students" in the middle of the page header (like Apple Calendar Day/Week/Month). Replaces D138 (right side). Same clicks.
 - Switch words: "Needs help | All students" -> "Flagged (5) | All students (32)". Reason: "Needs help" repeated the title; counts show what each view holds. Person approved (19 Dec). Count = needs help now + to watch.
+- Course tabs cut from 10 to 5: Who needs help, Home, Assignments, Grades, People. Removed Announcements, Modules,
+  Quizzes, Calendar, Inbox. Reason: 9 dead ends, brief asks for one flow done well, fewer choices (Hick's law);
+  Calendar and Inbox are not course pages in Canvas. Person approved (replaces D120/D136 list).
+- Side list made calmer: no red/orange rings on avatars, no coloured chips; one grey line with the same short facts.
+  Colours now only on the student page. The section titles ("Needs help now", "To watch") already give the level.
+- Inner tabs: "Summary | Full record" is now a light underline tab, not a second segmented switch, so the main
+  view switch and the inner tabs look like different levels. The table switch has a label "Order".
