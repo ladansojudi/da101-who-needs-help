@@ -31,3 +31,6 @@ grey dot| #8e8e93| #ffffff| 3
 focus ring| #0066cc| #ffffff| 3
 input border| #8e8e93| #ffffff| 3
 progress bar| #1e7a34| #f2f2f7| 3
+review guide warn mark| #b35300| #fff4e5| 4.5
+review guide mark| #424245| #f2f2f7| 4.5
+review guide highlight ring| #0066cc| #ffffff| 3

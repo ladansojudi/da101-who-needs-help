@@ -164,3 +164,17 @@ Raw notes only. PROCESS.md is written in step 12.
 - Chart: title and legend on top, full width, taller bars, value on each bar, "Week n" labels, and a new grey
   line for the class median (157) next to the red dashed "half of median" line (79). Both numbers are from the
   data (median of active students, full weeks). Limit: on a phone the chart text is small.
+
+## Review guide (19 Dec) — beyond the brief
+- Person's idea: a very small floating menu that shows each problem and jumps to its solution.
+- Built in its own file (review.js), so the product code (logic.js, app.js) is not changed.
+- A quiet "Review guide" button (bottom right) opens a list of 22 problems in 4 groups. Click one: the page
+  goes to the right screen, the part is outlined in blue, and the panel shows Problem, Solution, Why,
+  the source marks ("from brief", "our assumption", ...) and the decision numbers. Previous/Next, Close, "Hide the guide".
+- Text is copied from the canvas boards PS-1 to PS-4. Small changes so it matches the repo screens:
+  "This flag is wrong?" -> "Mark as wrong"; "Marked not a problem" -> "All flags marked wrong";
+  "Course tasks" -> "To do"; "a star explains odd values" -> "small text under a score" (the repo shows late/bonus/ext. under the score).
+  "Offer an extension." was left out of the "Not handing in" solution because the open question on
+  "offer more time" is not answered yet.
+- Label says "For reviewers · not part of Mila's screen" and "Beyond the brief: this menu is our addition for review."
+- Checked: all 21 linked items find and highlight their part (1 item is "not built", no jump); laptop and phone; contrast pairs added.
