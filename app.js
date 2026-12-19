@@ -139,7 +139,7 @@ function taskData(){const c=R.classLow.Q4;
 function listHtml(){
   const now=inLevel('now'),wa=inLevel('watch'),no=inLevel('none'),T=taskData(),done=now.length-notContacted().length;let h='';
   
-  h+=`<div class="sec"><h2 class="sech">Needs help now <button type="button" class="info" data-tip="Order: no time online for 2 weeks first, then more flags." aria-label="How the list is ordered: no time online for 2 weeks first, then more flags.">i</button></h2><span class="cnt">${done} of ${now.length} done</span></div>`;
+  h+=`<div class="sec"><h2 class="sech">Needs help now <button type="button" class="info" data-tip="Order: no time online for 2 weeks first, then more flags." aria-label="How the list is ordered: no time online for 2 weeks first, then more flags.">i</button></h2><span class="cnt">${done} of ${now.length} done</span></div><div class="prog" role="progressbar" aria-label="Students on Needs help now who are done" aria-valuemin="0" aria-valuemax="${now.length}" aria-valuenow="${done}"><i style="width:${now.length?Math.round(done/now.length*100):0}%"></i></div>`;
   for(const g of D.course.groups){const rs=nowByGroup(g.id);if(!rs.length)continue;
     h+=`<div class="cap"><span>${g.name} · TA ${g.ta}</span><button type="button" class="lnk" data-do="gmail" data-g="${g.id}">Email ${first(g.ta)} about ${rs.length>1?'all '+rs.length:first(rs[0].st.name)}${watchByGroup(g.id).length?` + ${watchByGroup(g.id).length} to watch`:''}</button></div>${rs.map(listCard).join('')}`}
   if(!now.length)h+=`<div class="sm muted" style="padding:6px 20px">No student needs help now.</div>`;

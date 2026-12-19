@@ -213,3 +213,8 @@ tr.rv-hl{outline-offset:-3px;background:#eef5ff!important}
 .scol>.act{margin-top:20px}
 .evid{margin-top:16px}.evk{padding:8px 20px 4px}.evk .kf{margin:0}
 .evk .kf>div{background:#f5f5f7;box-shadow:none;border:0}
+/* side list v3: inbox pattern (Linear inbox, Gmail): one-line preview so every row has the same height,
+   and a slim progress bar */
+.list .one{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:unset}
+.prog{margin:6px 20px 4px;height:4px;border-radius:2px;background:#e5e5ea;overflow:hidden}.prog i{display:block;height:100%;background:#1e7a34;border-radius:2px;transition:width .3s}
+@media (prefers-reduced-motion:reduce){.prog i{transition:none}}

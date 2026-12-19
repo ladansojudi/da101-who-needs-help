@@ -187,3 +187,12 @@ Raw notes only. PROCESS.md is written in step 12.
   3. Why: "What the data shows" with the 3 key numbers at the top of the card, then each flag in detail.
 - The profile header card and the separate key-number tiles above the action are gone. Same data, same actions.
 - Our assumption: action-first order is better for Mila's 15 minutes. Not tested with a real teacher.
+
+## Side list compared with inbox lists (19 Dec)
+- Compared with Linear inbox, Gmail and Front (from memory of these products; not re-checked live): list left, open item right; each row = avatar,
+  bold name, one-line preview, status on the right; done rows grey with a check; group headers quiet.
+- Our list already had most of this. Changes: (1) the preview is always one line, so every row has the same
+  height (Nour's row was 2 lines); full text stays in the hover box and for screen readers. (2) a slim green
+  progress bar under "0 of 4 done", like task progress in Linear/Asana.
+- Tried and removed: sticky section headers. The list is short and the header hid under the top bar.
+- Kept on purpose: the "waits for your grading" line on Daniel (D124) and "Email Petar about all 3" (D91).
