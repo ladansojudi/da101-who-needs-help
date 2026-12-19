@@ -210,3 +210,12 @@ Raw notes only. PROCESS.md is written in step 12.
   Changes: Home uses "Coming up" and "To do"; Assignments grouped by type; Grades gets per-item actions
   (extension, excuse, write to students who have not handed in, like Canvas "Message Students Who");
   People lists teachers and TAs first and lets Mila email a person or group.
+
+## TA email: see and remove students (19 Dec) — person said "ok do it"
+- Pattern from Canvas "Message Students Who": the rules pick the students, the teacher sees the list and can remove people before sending.
+- The TA email now has an "About" row with one chip per student (× to take out, "+ Name" to add back).
+  Taking one out writes the email text again (subject, title, body). The last student cannot be removed.
+- Send marks only the students still in the email as "TA asked". Checked: removed Ivan, sent; toast named only Nour and Daniel.
+- The review guide button hides while an email is open (it covered the Send area).
+- AI mistake: first version did not redraw the email panel (the app only redraws it when the address changes). Seen in a test, fixed.
+- Limit: if Mila edited the text, taking a student out replaces her edits. The note under the chips says so.

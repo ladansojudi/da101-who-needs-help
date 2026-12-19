@@ -17,7 +17,10 @@ const flagged=R.rows.filter(r=>r.facts.length).sort(cmp);
 const inLevel=l=>flagged.filter(r=>level(r)===l);
 const nowByGroup=g=>inLevel('now').filter(r=>r.st.group_id===g);
 const watchByGroup=g=>inLevel('watch').filter(r=>r.st.group_id===g);
-const groupMail=g=>draftTA(g,nowByGroup(g),watchByGroup(g));
+const groupMail=g=>{const n=nowByGroup(g),w=watchByGroup(g),e=draftTA(g,n,w);e.gid=g;e.base={now:n.map(r=>r.st.id),watch:w.map(r=>r.st.id)};e.out=[];return e};
+// Canvas "Message Students Who" pattern: the rules pick the students, Mila sees them and can take one out before she sends
+function retaMail(out){const e=st.mail.e,keep=i=>!out.includes(i),n=e.base.now.filter(keep).map(i=>S[i]),w=e.base.watch.filter(keep).map(i=>S[i]);
+  const x=draftTA(e.gid,n,w);Object.assign(x,{gid:e.gid,base:e.base,out});st.mail.e=x}
 const titleOf=i=>short(i.title), lc=t=>/^midterm/i.test(t)?'the midterm exam':t;
 const itemList=its=>join(its.map(i=>lc(titleOf(i))));
 const taFirst=r=>first(G[r.st.group_id].ta);
@@ -191,7 +194,7 @@ function mainRecord(r){
 function drawerHtml(){const e=st.mail.e;
   return `<div class="scrim" data-do="close"></div><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="mailtitle">
   <div class="hd" style="padding:20px 24px;border-bottom:1px solid #e5e5ea"><div><h2 class="h2" id="mailtitle" style="margin:0">${esc(e.title)}</h2><div class="muted sm">Read and edit the text before you send it.</div></div><button type="button" class="x" data-do="close" aria-label="Close">✕</button></div>
-  <div style="padding:0 24px"><div class="mrow"><span class="muted mlab" id="tolab">To</span><span aria-labelledby="tolab">${esc(e.to)}</span><span class="sm muted" style="margin-left:auto">From the suggested action</span></div><div class="mrow"><label class="muted mlab" for="mailsub">Subject</label><input id="mailsub" class="minp" value="${esc(e.subject)}"></div><label for="mailbody" class="muted sm" style="display:block;padding:12px 0 0">Message</label></div>
+  <div style="padding:0 24px"><div class="mrow"><span class="muted mlab" id="tolab">To</span><span aria-labelledby="tolab">${esc(e.to)}</span><span class="sm muted" style="margin-left:auto">From the suggested action</span></div>${e.kind==='ta'&&e.base&&e.base.now.length+e.base.watch.length>1?(()=>{const all=[...e.base.now,...e.base.watch],left=all.filter(i=>!e.out.includes(i)).length;return `<div class="mrow" style="align-items:flex-start"><span class="muted mlab" id="ablab">About</span><div><div class="schips" role="group" aria-labelledby="ablab">${all.map(i=>{const nm=first(S[i].st.name),o=e.out.includes(i),wt=e.base.watch.includes(i);return o?`<button type="button" class="schip off" data-do="stuin" data-i="${i}" aria-label="Add ${esc(nm)} back">+ ${esc(nm)}</button>`:`<span class="schip">${esc(nm)}${wt?' <span class="muted">· to watch</span>':''}<button type="button" class="schx" data-do="stuout" data-i="${i}" aria-label="Take ${esc(nm)} out of this email"${left<2?' disabled':''}>×</button></span>`}).join('')}</div><div class="sm muted" style="margin-top:4px">${left}${left===1?' student':' students'} in this email. Taking one out writes the text again.</div></div></div>`})():''}<div class="mrow"><label class="muted mlab" for="mailsub">Subject</label><input id="mailsub" class="minp" value="${esc(e.subject)}"></div><label for="mailbody" class="muted sm" style="display:block;padding:12px 0 0">Message</label></div>
   <textarea id="mailbody" aria-describedby="mailerr" style="flex:1;width:100%;border:0;padding:8px 24px 16px;font:inherit;line-height:1.6;resize:none">${esc(e.body)}</textarea>
   <div style="padding:16px 24px;border-top:1px solid #e5e5ea"><div style="display:flex;gap:8px;align-items:center"><button type="button" class="btn pri" data-do="sent">Send</button><button type="button" class="btn" data-do="close">Cancel</button></div><div class="sm" id="mailerr" role="alert" style="color:#d70015;margin-top:8px"></div><div class="sm muted" style="margin-top:4px">Demo only: no email is sent. Reloading the page clears your changes.</div></div></aside>`}
 function toastHtml(){const t=st.toast;if(!t)return '';
@@ -299,6 +302,7 @@ document.addEventListener('click',ev=>{
   else if(k==='draft')openMail(st.sel.toLowerCase()+'-mail-'+(d.dataset.k==='student'?'student':'ta'));
   else if(k==='bell'){st.bell=!st.bell;render()}
   else if(k==='close')closeMail();
+  else if(k==='stuout'||k==='stuin'){const i=d.dataset.i,o=st.mail.e.out.filter(x=>x!==i);if(k==='stuout')o.push(i);retaMail(o);$('#drawer').innerHTML=drawerHtml();const b=document.querySelector(`.drawer [data-i="${i}"]`)||document.querySelector('.drawer .schx:not([disabled])');b&&b.focus()}
   else if(k==='toastx'){st.toast=null;render()}
   else if(k==='sent'){const e=st.mail.e;if(!$('#mailbody').value.trim()){$('#mailerr').textContent='The message is empty. Write a message first.';$('#mailbody').focus();return}
     const prevC={},prevW={},prevA={};e.ids.forEach(i=>{prevC[i]=st.contact[i];prevW[i]=st.wrote[i];prevA[i]=st.asked[i];if(e.kind==='student'){st.contact[i]=true;st.wrote[i]=true}if(e.kind==='ta')st.asked[i]=e.ta});if(e.kind==='quiz')st.quizSent=true;
