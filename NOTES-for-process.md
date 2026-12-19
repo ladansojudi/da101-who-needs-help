@@ -219,3 +219,7 @@ Raw notes only. PROCESS.md is written in step 12.
 - The review guide button hides while an email is open (it covered the Send area).
 - AI mistake: first version did not redraw the email panel (the app only redraws it when the address changes). Seen in a test, fixed.
 - Limit: if Mila edited the text, taking a student out replaces her edits. The note under the chips says so.
+- Top bar: added the signed-in teacher (avatar "MN", "Mila Novak", "Lecturer") at the top right, after the bell,
+  like the profile at the top right in Moodle and Google Classroom (Canvas puts "Account" in its left menu instead).
+  From course.json (course.teacher). No account menu: not built. On a phone only the avatar shows, and the
+  "Week 8 in progress" pill hides (the page title already says "Week 8 of 14").

@@ -312,6 +312,8 @@ document.addEventListener('click',ev=>{
 // ---------- start ----------
 $('#sub').textContent=`· Data from ${new Date(D.as_of).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`;
 $('#ttl').textContent=D.course.code+' '+D.course.title;
+// signed-in teacher, from course.json (like the profile at the top right in Moodle and Google Classroom). No account menu: not built.
+{const t=D.course.teacher;$('#me').innerHTML=`<span class="av meav" aria-hidden="true">${ini(t.name)}</span><span class="mename"><b>${esc(t.name)}</b><span>${esc(t.role.split(',')[0])}</span></span>`;$('#me').setAttribute('aria-label','Signed in as '+t.name)}
 $('#partial').textContent='Week '+D.current_week+' in progress';
 st.sel=(inLevel('now')[0]||flagged[0]||{st:{}}).st.id;st.tab='sum';
 route();

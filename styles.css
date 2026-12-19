@@ -230,3 +230,9 @@ tr.rv-hl{outline-offset:-3px;background:#eef5ff!important}
 .schx{border:0;background:none;color:#424245;width:24px;height:24px;border-radius:50%;font-size:15px;line-height:1;cursor:pointer}.schx:hover{background:#e5e5ea}.schx:disabled{color:#c7c7cc;cursor:default}
 .schip.off{background:#fff;border:1px dashed #8e8e93;color:#0066cc;padding:3px 10px;cursor:pointer}
 body:has(.drawer) .rvw{display:none}
+/* signed-in teacher at the top right */
+.me{display:flex;align-items:center;gap:10px;padding-left:16px;border-left:1px solid #e5e5ea}
+.meav{width:32px;height:32px;font-size:12px}
+.mename{display:flex;flex-direction:column;line-height:1.2;font-size:13px}.mename span{font-size:12px;color:#636366}
+@media (max-width:767px){.mename{display:none}.me{padding-left:10px}}
+@media (max-width:767px){#partial{display:none}}
