@@ -152,3 +152,17 @@ table.all tr.grp th{background:#f5f5f7;color:#424245}
 .kf .l{font-size:12px;color:#636366;font-weight:500}.kf .v{font-size:22px;font-weight:600;letter-spacing:-.02em;margin-top:2px}.kf .s{font-size:12px;color:#636366}
 .rail-f{display:flex;flex-direction:column;gap:10px}.allb{font-weight:600}
 @media (max-width:767px){.kf{grid-template-columns:repeat(3,1fr);gap:8px}.kf>div{padding:10px 12px}.kf .v{font-size:18px}.kf .s{display:none}}
+
+/* student page: main column + About card, rows for data (19 Dec) */
+.sgrid{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:16px;align-items:start}
+.about{margin-top:14px;padding:16px 18px}.about .h4{margin:0 0 8px;font-size:14px;font-weight:600}
+.about dl{margin:0}.about dl>div{padding:8px 0;border-top:1px solid #f2f2f7}.about dl>div:first-child{border-top:0}
+.about dt{font-size:12px;color:#636366}.about dd{margin:1px 0 0;font-size:13px}.brk{overflow-wrap:anywhere}
+.actbtns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.dl{margin-top:8px;border:1px solid #f2f2f7;border-radius:10px;overflow:hidden}
+.dl>div{display:flex;justify-content:space-between;gap:12px;padding:8px 12px;font-size:13px}.dl>div+div{border-top:1px solid #f2f2f7}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:12.5px;margin:6px 0 14px}.legend .sep{width:1px;height:14px;background:#e5e5ea}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}.swr{background:#d70015}.swg{background:#8e8e93}
+.pill.sm3{font-size:11px;padding:2px 8px;white-space:nowrap}
+@media (max-width:1199px){.sgrid{grid-template-columns:minmax(0,1fr)}.about{order:2}}
+.allwrap{background:#fff;border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04)}

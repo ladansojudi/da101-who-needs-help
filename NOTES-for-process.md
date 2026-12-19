@@ -141,3 +141,20 @@ Raw notes only. PROCESS.md is written in step 12.
   The key numbers are facts from the data. They are the same three for every student, so pages can be compared
   (our choice).
 - Checked: tests 10 of 10, laptop and phone view in the browser, no console errors.
+
+## Second comparison with other products (19 Dec)
+- Sources (web search; Mobbin needs a paid plan): Starfish student folder (photo, contact info, grades, flags),
+  HubSpot record page (About card with properties beside the main column), Linear inbox (list left, item right),
+  data table guides (sticky first column and header, legend, comfortable density, same row height).
+- Student header: name + one status pill; flag badges removed from the header (flags are named once, in
+  "What the data shows"). Reason: one signal per meaning; badges were said twice.
+- New "About" card on the right (from course.json: email, ID, group, TA, lab, enrolled, last active),
+  like the profile/About card in Starfish and HubSpot. Under 1200 px it goes below the main column.
+- Suggested action: buttons moved under the text (left), so the eye goes text -> button.
+- What the data shows: label / value rows instead of bullet sentences (easier to scan and compare).
+- Side list: not changed. It already follows the inbox pattern (avatar, name, one line, one status signal by section).
+- All students: table on a white card; long paragraph replaced by a short legend with counts and colour keys;
+  flag column uses the same pills as the student page.
+- AI mistake: a legend class named "r" clashed with the app's root class "r" and broke the page layout.
+  Seen in the screenshot, renamed.
+- Checked: tests 10/10, laptop and phone in the browser, no console errors.
