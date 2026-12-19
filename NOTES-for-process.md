@@ -121,3 +121,23 @@ Raw notes only. PROCESS.md is written in step 12.
 - AI mistake: first try had a JavaScript error (a variable name used twice), so the page stayed on "Loading".
   Found in the browser console, fixed before commit.
 - Checked at 375, 768, 1024 and 1440 px wide in the browser. Not checked on a real phone.
+
+## Research: view switch and student page (19 Dec)
+- Mobbin search was not possible (needs a paid plan; we do not pay for tools). Used web search instead.
+- Sources: GitHub Primer segmented control guidelines (a segmented control filters ONE list and needs a segment
+  for the full list; tabs are for moving between different areas); Linear changelog (My Issues uses tabs and views);
+  Canvas "Students in Need of Attention" (a count, then a click opens the full table); Airtable record detail
+  docs (tabs under the record header group the sections); NN/g progressive disclosure (show the main thing,
+  move the rest one step away).
+- Finding 1: "Flagged | All students" is not a filter on one list. It switches between a short list and a big
+  table, which is a different page. So a switch is the wrong control.
+  Change: no switch in the header. The side list ends with "See all 32 students ›". The All students page has
+  a back link "‹ Who needs help". Same pages and clicks as before, only the way to reach them changed.
+- Finding 2: record pages in other products have: identity + status in the header, tabs under the header,
+  a strip of key numbers, then the main action, then details.
+  Change on the student page: status pill next to the name ("To watch" / "Needs help now"); Summary / Full
+  record tabs under the header (not on the right); three key numbers from course.json for every student
+  (online time, not handed in, midterm), then Suggested action, then "What the data shows".
+  The key numbers are facts from the data. They are the same three for every student, so pages can be compared
+  (our choice).
+- Checked: tests 10 of 10, laptop and phone view in the browser, no console errors.
