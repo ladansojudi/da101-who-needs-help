@@ -205,3 +205,8 @@ Raw notes only. PROCESS.md is written in step 12.
 - Home, Assignments, Grades, People: each tab now shows "Plan only · not built", what we plan to put there
   (3 lines from the real course data) and how it links to "Who needs help". Reason: interviewers will ask.
   All plans are our assumption; none is checked with a teacher.
+- Plan pages checked against Canvas (course home: "To Do" = what needs grading, "Coming Up" = next 7 days)
+  and Google Classroom (Classwork, Grades = gradebook, People = teachers then students, email from there).
+  Changes: Home uses "Coming up" and "To do"; Assignments grouped by type; Grades gets per-item actions
+  (extension, excuse, write to students who have not handed in, like Canvas "Message Students Who");
+  People lists teachers and TAs first and lets Mila email a person or group.
