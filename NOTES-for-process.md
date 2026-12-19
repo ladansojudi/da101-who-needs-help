@@ -35,3 +35,11 @@ Raw notes only. PROCESS.md is written in step 12.
 ## Data
 - course.json is not edited. The page decides how to read odd cases; see the decision log.
 - The brief PDF is not in the repo on purpose.
+
+## UI restyle (19 Dec)
+- Person asked: "professional, not slop, mostly Apple colour palette and style".
+- Only looks changed: colours, font, corners, shadows, buttons. No change to rules, text or clicks.
+- Apple system font (falls back to Helvetica/system). Removed the Google Fonts link (one less outside call).
+- Apple greys (#1d1d1f, #6e6e73, #f5f5f7), Apple web blue #0071e3, darker red/orange/green for text so it stays readable.
+- Checked in browser: main page, email panel, All students, To do. No console errors. Tests still 10 of 10.
+- Not checked: colour contrast with a tool, keyboard focus on every element.
