@@ -49,16 +49,19 @@ const contacted=r=>!!st.contact[r.st.id];
 const isDone=r=>contacted(r)||(!!st.asked[r.st.id]&&(sug(r)||{main:{}}).main.k==='ta'); // D134: TA email closes the task only when the suggested action is the TA
 const notContacted=()=>inLevel('now').filter(r=>!isDone(r));
 // ---------- charts ----------
-function chart(r){
-  const a=r.act,W=D.current_week,vals=Object.values(a),lim=R.classMedian*LIMIT,mx=Math.max(...vals,lim*2.2,10),h=78,top=22,bw=50,step=70;
-  const y=v=>top+h-(v/mx)*h;let s=`<svg viewBox="0 0 720 ${top+h+26}" width="100%" style="max-width:720px;display:block;margin-top:12px;font:11px -apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',system-ui,sans-serif" role="img" aria-label="${esc(chartText(r))}">`;
-  s+=`<line x1="0" x2="${W*step}" y1="${y(lim)}" y2="${y(lim)}" stroke="#d70015" stroke-dasharray="4 4"/><text x="${W*step+8}" y="${y(lim)+4}" fill="#d70015">half the class median: ${half} min</text>`;
-  for(let w=1;w<=W;w++){const v=a[w],x=10+(w-1)*step;
-    if(v!==undefined){s+=`<rect x="${x}" y="${y(v)}" width="${bw}" height="${Math.max(top+h-y(v),0)}" rx="3" fill="${w===W?'#8e8e93':'#0066cc'}"/><text x="${x+bw/2}" y="${y(v)-4}" text-anchor="middle" fill="#424245">${v}</text>`}
-    else s+=`<text x="${x+bw/2}" y="${top+h-4}" text-anchor="middle" fill="#636366">–</text>`;
-    s+=`<text x="${x+bw/2}" y="${top+h+16}" text-anchor="middle" fill="#636366">W${w}</text>`}
-  return s+`</svg><div class="sm muted" style="margin-top:4px">Minutes online per week. Week ${W} (grey) is not over, so it is not used.</div>`}
-function chartText(r){const W=D.current_week,a=r.act,p=[];for(let w=1;w<=W;w++)p.push(`week ${w}${w===W?' (not over)':''}: ${a[w]===undefined?'no data':a[w]+' minutes'}`);return 'Minutes online per week. '+p.join(', ')+`. Half of the class median is ${half} minutes.`}
+function chart(r){ // bar chart: this student's minutes per week, with the class median and the "half" limit
+  const a=r.act,W=D.current_week,vals=Object.values(a),med=R.classMedian,lim=med*LIMIT,mx=Math.max(...vals,med*1.2,10),h=120,top=18,VW=720,step=(VW-20)/W,bw=Math.min(52,step*.62);
+  const y=v=>top+h-(v/mx)*h;
+  let s=`<div class="chart"><div class="chd"><div class="cht">Minutes online per week</div><div class="clg"><span><i class="lgb"></i>${esc(first(r.st.name))}</span><span><i class="lgm"></i>Class median ${med}</span><span><i class="lgl"></i>Half of median ${half}</span><span><i class="lgw"></i>Week ${W} not over</span></div></div>`;
+  s+=`<svg viewBox="0 0 ${VW} ${top+h+24}" width="100%" style="display:block;font:11px -apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',system-ui,sans-serif" role="img" aria-label="${esc(chartText(r))}">`;
+  s+=`<line x1="0" x2="${VW}" y1="${top+h}" y2="${top+h}" stroke="#e5e5ea"/>`;
+  for(let w=1;w<=W;w++){const v=a[w],x=10+(w-1)*step+(step-bw)/2;
+    if(v!==undefined){s+=`<rect x="${x}" y="${y(v)}" width="${bw}" height="${Math.max(top+h-y(v),v?2:0)}" rx="4" fill="${w===W?'#8e8e93':'#0066cc'}"/><text x="${x+bw/2}" y="${y(v)-5}" text-anchor="middle" fill="#424245" font-weight="600">${v}</text>`}
+    else s+=`<text x="${x+bw/2}" y="${top+h-5}" text-anchor="middle" fill="#636366">–</text>`;
+    s+=`<text x="${x+bw/2}" y="${top+h+16}" text-anchor="middle" fill="#636366">Week ${w}</text>`}
+  s+=`<line x1="0" x2="${VW}" y1="${y(med)}" y2="${y(med)}" stroke="#8e8e93" stroke-width="1.5"/><line x1="0" x2="${VW}" y1="${y(lim)}" y2="${y(lim)}" stroke="#d70015" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  return s+`</svg><div class="sm muted" style="margin-top:6px">Week ${W} is not over, so it is not used in the flags.</div></div>`}
+function chartText(r){const W=D.current_week,a=r.act,p=[];for(let w=1;w<=W;w++)p.push(`week ${w}${w===W?' (not over)':''}: ${a[w]===undefined?'no data':a[w]+' minutes'}`);return 'Minutes online per week. '+p.join(', ')+`. Class median ${R.classMedian} minutes. Half of the class median is ${half} minutes.`}
 // ---------- cell text for tables ----------
 function cell(r,it){const s=r.st,rows=r.byItem[it.id]||[],g=rows.filter(x=>x.status==='graded'&&x.score!=null);
   if(g.length){const b=g.reduce((m,x)=>x.score>m.score?x:m),p=b.score/it.max_points;
@@ -151,8 +154,6 @@ function mainTasks(){const T=taskData(),c=T.c,nl=notOnList();let h=`<h1 class="h
   h+=`<div class="card pad"><div class="kicker" style="color:#636366">For your information</div><h2 class="h2">Who is not on the list, and why</h2><ul class="muted" style="margin:6px 0 0;padding-left:18px">${nl.html}</ul></div>`;
   if(!Object.keys(T.gr).length&&!c)h+=`<div class="card pad"><div class="muted">Nothing to do for the course this week.</div></div>`;
   return h}
-function aboutCard(r){const s=r.st,g=G[s.group_id];const row=(l,v)=>`<div><dt>${l}</dt><dd>${v}</dd></div>`;
-  return `<aside class="card about" aria-label="About ${esc(s.name)}"><h2 class="h4">About</h2><dl>${row('Email',`<span class="brk">${esc(s.email)}</span>`)}${row('Student ID',s.id)}${row('Group',g.name)}${row('TA',esc(g.ta))}${row('Lab',g.lab)}${row('Enrolled',fmt(s.enrolled_on))}${row('Last active',s.last_active_at?fmt(s.last_active_at):'–')}</dl></aside>`}
 function keyFacts(r){ // three numbers from course.json, same for every student, so pages can be compared
   const online=r.avgLate!==undefined?{v:r.avgLate+' min',s:`a week, weeks ${R.full-2} to ${R.full} · was ${r.avgEarly} in weeks 1 to 4`}:{v:(r.avgAll??'–')+' min',s:`a week on average, weeks 1 to ${R.full}`};
   const missedMid=r.missing.some(i=>i.category==='exam');
@@ -177,11 +178,13 @@ function mainFacts(r){const s=r.st,g=G[s.group_id],L=live(r),f=L[0],A=sug(r),nm=
   const also=[...r.toGrade.map(i=>`${titleOf(i)} was handed in and waits for your grading.`),...(r.onlyQuiz?[`${titleOf(r.onlyQuiz)} is missing, but one missing quiz alone gives no flag.`]:[])];
   const one=r.facts.length===1?'<div class="sm muted" style="margin-top:8px">No other flag for this student.</div>':'';
   return head(r,'sum')+`<div class="sgrid"><div class="scol">${stats}${act}
-  <div class="card" style="margin-top:16px"><h2 class="h2" style="padding:16px 20px 8px;margin:0">What the data shows</h2>${sects}${one?`<div class="sect" style="padding-top:0;border:0">${one}</div>`:''}${also.length?`<div class="sect sm muted"><b style="color:#1d1d1f">Also in the data:</b> ${also.join(' ')}</div>`:''}<div class="sect sm muted"><b style="color:#1d1d1f">We do not know why.</b> The data shows what happened, not the reason.</div></div></div>${aboutCard(r)}</div>`}
+  <div class="card" style="margin-top:16px"><h2 class="h2" style="padding:16px 20px 8px;margin:0">What the data shows</h2>${sects}${one?`<div class="sect" style="padding-top:0;border:0">${one}</div>`:''}${also.length?`<div class="sect sm muted"><b style="color:#1d1d1f">Also in the data:</b> ${also.join(' ')}</div>`:''}<div class="sect sm muted"><b style="color:#1d1d1f">We do not know why.</b> The data shows what happened, not the reason.</div></div></div></div>`}
 function head(r,tab){const s=r.st,g=G[s.group_id],lv=level(r),id=s.id.toLowerCase();
   const pill=lv==='now'?'<span class="pill red">Needs help now</span>':lv==='watch'?'<span class="pill amb">To watch</span>':lv==='none'?'<span class="pill">All flags marked wrong</span>':'';
   const t=(k,href,label)=>`<a href="#${href}" data-go="${href}" class="${tab===k?'on':''}"${tab===k?' aria-current="page"':''}>${label}</a>`;
-  return `<div style="display:flex;gap:14px;align-items:center"><div class="av" style="width:48px;height:48px;font-size:16px">${s.name.split(' ').map(x=>x[0]).slice(0,2).join('')}</div><div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 class="h1" style="margin:0">${esc(s.name)}</h1>${pill}</div><div class="muted">${g.name} · TA ${g.ta}</div></div></div><nav class="utabs ubar" aria-label="Student views">${t('sum',id,'Summary')}${t('record',id+'-record','Full record')}</nav>`}
+  const f=(l,v,c)=>`<div${c?` class="${c}"`:''}><dt>${l}</dt><dd>${v}</dd></div>`;
+  return `<div class="card phead"><div style="display:flex;gap:14px;align-items:center"><div class="av" style="width:52px;height:52px;font-size:17px">${s.name.split(' ').map(x=>x[0]).slice(0,2).join('')}</div><div style="min-width:0"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 class="h1" style="margin:0">${esc(s.name)}</h1>${pill}</div><div class="muted brk">${esc(s.email)}</div></div></div>
+  <dl class="prof">${f('Student ID',s.id)}${f('Group',g.name)}${f('TA',esc(g.ta))}${f('Lab',g.lab)}${f('Enrolled',fmt(s.enrolled_on))}${f('Last active',s.last_active_at?fmt(s.last_active_at):'–')}</dl></div><nav class="utabs ubar" aria-label="Student views">${t('sum',id,'Summary')}${t('record',id+'-record','Full record')}</nav>`}
 function mainRecord(r){
   const rows=D.items.map(it=>{const c=cell(r,it);return `<tr><td style="padding:7px 20px;border-top:1px solid #e5e5ea">${esc(it.title)}${it.counts_toward_grade?'':' <span class="muted">(practice)</span>'}</td><td class="muted" style="border-top:1px solid #e5e5ea">${fmt(it.due_at)}</td><td style="border-top:1px solid #e5e5ea" class="${c.red?'rd':c.grey?'gy':''}">${c.t}${c.note?` <span class="cn">${c.note}</span>`:''}<div class="sm muted">${esc(c.tip)}</div></td></tr>`}).join('');
   return head(r,'record')+`<div class="card" style="margin-top:20px"><h2 class="h2" style="padding:14px 20px;margin:0">All items <span class="muted sm" style="font-weight:400">· scores are the best attempt</span></h2><table style="width:100%;border-collapse:collapse;font-size:13px"><caption class="sr">All items for ${esc(r.st.name)}, with due date and result</caption><thead><tr class="muted sm"><th scope="col" style="text-align:left;padding:6px 20px;font-weight:500">Item</th><th scope="col" style="text-align:left;font-weight:500">Due</th><th scope="col" style="text-align:left;font-weight:500">Result</th></tr></thead><tbody>${rows}</tbody></table><div style="padding:6px 20px 16px;border-top:1px solid #e5e5ea">${chart(r)}</div></div>`}

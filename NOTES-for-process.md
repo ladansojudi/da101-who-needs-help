@@ -158,3 +158,9 @@ Raw notes only. PROCESS.md is written in step 12.
 - AI mistake: a legend class named "r" clashed with the app's root class "r" and broke the page layout.
   Seen in the screenshot, renamed.
 - Checked: tests 10/10, laptop and phone in the browser, no console errors.
+- Person liked the About idea but not the side card. Changed to a profile header card (like a profile page
+  header / CRM highlights panel): name, status, email on top; a row of facts below (ID, group, TA, lab,
+  enrolled, last active). Main content now uses the full width again.
+- Chart: title and legend on top, full width, taller bars, value on each bar, "Week n" labels, and a new grey
+  line for the class median (157) next to the red dashed "half of median" line (79). Both numbers are from the
+  data (median of active students, full weeks). Limit: on a phone the chart text is small.
