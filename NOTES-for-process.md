@@ -196,3 +196,12 @@ Raw notes only. PROCESS.md is written in step 12.
   progress bar under "0 of 4 done", like task progress in Linear/Asana.
 - Tried and removed: sticky section headers. The list is short and the header hid under the top bar.
 - Kept on purpose: the "waits for your grading" line on Daniel (D124) and "Email Petar about all 3" (D91).
+- Progress bar removed again: the person did not want it.
+
+## TA email button and plan pages for the other tabs (19 Dec)
+- TA email: the long link "Email Petar about all 3 + 1 to watch" became a small button with a mail icon,
+  the TA's first name and a count ("Email Petar 3"). The full text ("Email Petar about Nour, Ivan and Daniel")
+  is the button's accessible name and its hover text. Same action as before (D91).
+- Home, Assignments, Grades, People: each tab now shows "Plan only · not built", what we plan to put there
+  (3 lines from the real course data) and how it links to "Who needs help". Reason: interviewers will ask.
+  All plans are our assumption; none is checked with a teacher.
