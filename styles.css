@@ -169,10 +169,10 @@ table.all tr.grp th{background:#f5f5f7;color:#424245}
 
 /* profile header card (replaces the About side card) */
 .phead{padding:18px 20px}
-.prof{display:grid;grid-template-columns:repeat(6,minmax(0,auto));justify-content:start;gap:4px 32px;margin:14px 0 0;padding-top:14px;border-top:1px solid #f2f2f7}
+.prof-old{display:grid;grid-template-columns:repeat(6,minmax(0,auto));justify-content:start;gap:4px 32px;margin:14px 0 0;padding-top:14px;border-top:1px solid #f2f2f7}
 .prof dt{font-size:12px;color:#636366}.prof dd{margin:1px 0 0;font-size:13px;font-weight:500;white-space:nowrap}
-@media (max-width:1100px){.prof{grid-template-columns:repeat(3,minmax(0,1fr))}.prof>div{padding:4px 0}}
-@media (max-width:767px){.prof{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1100px){.prof-old{grid-template-columns:repeat(3,minmax(0,1fr))}.prof>div{padding:4px 0}}
+@media (max-width:767px){.prof-old{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* chart: title and legend on top */
 .chart{margin-top:12px;border:1px solid #f2f2f7;border-radius:12px;padding:14px 16px 12px}
 .chd{display:flex;justify-content:space-between;align-items:baseline;gap:8px 16px;flex-wrap:wrap;margin-bottom:8px}.cht{font-size:13px;font-weight:600}
@@ -201,3 +201,15 @@ tr.rv-hl{outline-offset:-3px;background:#eef5ff!important}
 @keyframes rvpulse{0%{outline-color:rgba(0,102,204,.2)}50%{outline-color:#0066cc}100%{outline-color:#0066cc}}
 @media (prefers-reduced-motion:reduce){.rv-hl{animation:none}}
 @media (max-width:767px){.rvw{right:12px;left:auto;bottom:12px}.rvp{width:calc(100vw - 24px);max-height:42vh}}
+
+/* student page v4: header on the page (no card), then action, then evidence (inverted pyramid) */
+.phead{display:flex;gap:16px;align-items:flex-start;padding:4px 0 0;background:none;box-shadow:none;border:0}
+.pav{width:56px;height:56px;font-size:18px;flex:none}
+.pmain{min-width:0}.pname{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.pname .h1{margin:0}
+.pmeta{display:flex;flex-wrap:wrap;gap:2px 0;margin-top:4px;color:#424245;font-size:14px}
+.pmeta span+span::before{content:"·";margin:0 8px;color:#8e8e93}
+.pmail{margin-top:2px;font-size:13px;color:#636366}.pmail a{color:#0066cc;text-decoration:none;word-break:break-all}
+.phead+.utabs{margin-top:16px}
+.scol>.act{margin-top:20px}
+.evid{margin-top:16px}.evk{padding:8px 20px 4px}.evk .kf{margin:0}
+.evk .kf>div{background:#f5f5f7;box-shadow:none;border:0}

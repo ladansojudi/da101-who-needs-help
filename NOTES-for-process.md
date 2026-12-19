@@ -178,3 +178,12 @@ Raw notes only. PROCESS.md is written in step 12.
   "offer more time" is not answered yet.
 - Label says "For reviewers · not part of Mila's screen" and "Beyond the brief: this menu is our addition for review."
 - Checked: all 21 linked items find and highlight their part (1 item is "not built", no jump); laptop and phone; contrast pairs added.
+
+## Student summary layout v4 (19 Dec)
+- Person still did not like the layout. New order follows the "inverted pyramid" (NN/g: the most important
+  thing first) and the record page pattern of tools like GitHub/Linear profiles (name and facts on one meta line, no card):
+  1. Who: avatar, name, status; one meta line (ID · group · TA · lab · last active); email + enrolled date.
+  2. What to do: the suggested action, first under the tabs.
+  3. Why: "What the data shows" with the 3 key numbers at the top of the card, then each flag in detail.
+- The profile header card and the separate key-number tiles above the action are gone. Same data, same actions.
+- Our assumption: action-first order is better for Mila's 15 minutes. Not tested with a real teacher.
