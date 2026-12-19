@@ -42,4 +42,20 @@ Raw notes only. PROCESS.md is written in step 12.
 - Apple system font (falls back to Helvetica/system). Removed the Google Fonts link (one less outside call).
 - Apple greys (#1d1d1f, #6e6e73, #f5f5f7), Apple web blue #0071e3, darker red/orange/green for text so it stays readable.
 - Checked in browser: main page, email panel, All students, To do. No console errors. Tests still 10 of 10.
-- Not checked: colour contrast with a tool, keyboard focus on every element.
+- Decision (for the decision log): new Apple-like look. Reason: the person asked for a professional,
+  not generic look. Our assumption: Apple style is clear and calm for teachers. Not tested with a teacher.
+
+## Contrast check (19 Dec)
+- Script: tools/contrast.py with tools/contrast-pairs.txt (WCAG AA: 4.5 for text, 3 for UI parts).
+- AI mistake: my first Apple palette had 11 failures (found by the script, after the screenshots looked fine).
+  Worst: input border 1.5, grey "week not over" bar 1.5, focus ring 2.1, orange dot 2.2,
+  light grey text 3.6, white on red badge 3.6, blue links on grey 4.1 to 4.4, green 4.4.
+- Fixes: links and blue buttons #0071e3 -> #0066cc (also an Apple colour), grey text -> #636366,
+  orange dot -> #c93400, badge -> #d70015, grey parts and input border -> #8e8e93, green -> #1e7a34,
+  solid blue focus ring, light avatars with dark letters.
+- After fixes: 33 of 33 pairs pass. Lowest: 3.26 (grey bar, grey dot, input border; need 3) and 4.6 (chips; need 4.5).
+- Limits: pairs were listed by hand from the CSS, so a colour pair could be missed. No screen reader test.
+- Not checked: keyboard focus on every element.
+
+## Older look elsewhere
+- The canvas screens and the published prototype v4 artifact still show the older look (before 19 Dec restyle).

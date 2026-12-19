@@ -1,0 +1,33 @@
+main text on page| #1d1d1f| #f5f5f7| 4.5
+main text on card| #1d1d1f| #ffffff| 4.5
+grey text on card| #636366| #ffffff| 4.5
+grey text on page| #636366| #f5f5f7| 4.5
+grey text on selected row| #636366| #e8f1fc| 4.5
+grey count on pill| #636366| #f2f2f7| 4.5
+dark grey on chip| #424245| #f2f2f7| 4.5
+avatar initials| #424245| #e5e5ea| 4.5
+link blue on card| #0066cc| #ffffff| 4.5
+link blue on page| #0066cc| #f5f5f7| 4.5
+link blue on selected row| #0066cc| #e8f1fc| 4.5
+blue kicker on action card| #0066cc| #f5f9fe| 4.5
+blue on light blue square| #0066cc| #e1efff| 4.5
+white on blue button| #ffffff| #0066cc| 4.5
+white on blue button hover| #ffffff| #0071e3| 4.5
+text on grey button| #1d1d1f| #f2f2f2| 4.5
+text on switch| #1d1d1f| #efeff0| 4.5
+red text| #d70015| #ffffff| 4.5
+red chip| #d70015| #ffe9e7| 4.5
+orange chip| #b35300| #fff3dc| 4.5
+orange text on white| #b35300| #ffffff| 4.5
+green done text| #1e7a34| #ffffff| 4.5
+white on red badge| #ffffff| #d70015| 4.5
+white on toast and tooltip| #ffffff| #2f2f31| 4.5
+green tick on toast| #30d158| #2b2b2d| 3
+blue chart bar| #0066cc| #ffffff| 3
+grey chart bar| #8e8e93| #ffffff| 3
+red dot| #d70015| #ffffff| 3
+orange dot| #c93400| #ffffff| 3
+grey dot| #8e8e93| #ffffff| 3
+focus ring| #0066cc| #ffffff| 3
+input border| #8e8e93| #ffffff| 3
+progress bar| #1e7a34| #f2f2f7| 3
