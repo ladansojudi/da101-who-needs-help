@@ -59,3 +59,22 @@ Raw notes only. PROCESS.md is written in step 12.
 
 ## Older look elsewhere
 - The canvas screens and the published prototype v4 artifact still show the older look (before 19 Dec restyle).
+
+## UX and writing review (19 Dec)
+- Person: "still UX issues ... not professional". Used the installed skill visual-critique:critique-ux
+  (hierarchy, affordance, information density). No new skills downloaded.
+- Done (layout and words only, same meaning, same clicks):
+  1. Student page: the summary sentence moved from above the action into "What the data shows".
+     Now: name and flags, then Suggested action, then facts. Reason: the action is the main task;
+     the sentence was said twice (top and in the facts). Source: NN/g inverted pyramid, avoid repeated content.
+  2. "This flag is wrong" -> "Mark as wrong" / "Mark as right", with a screen reader label that names the flag.
+     Reason: buttons start with a verb (Apple HIG); WCAG 2.4.6 labels describe the purpose.
+  3. Same "Why" pattern for every action: "<flag> is the strongest flag." (was: "gone quiet comes before low results").
+  4. Week said once in the top bar: "Data from Wed 28 Oct, 10:00" + grey "Week 8 in progress" (was a yellow
+     warning-like "Week 8 not over" and "Week 8 of 14" twice). Reason: a normal state should not look like a warning.
+  5. Email panel: "Read and edit the text before you send it." / "From the suggested action" /
+     "Demo only: no email is sent. Reloading the page clears your changes."
+  6. "Every item from course.json" -> "All items" (file name is not teacher language). "None." -> "No action needed."
+  7. Student name smaller (24px) than before, so the page title stays the top heading.
+- Asked the person (decision D138 is theirs): where the "Needs help | All students" switch goes.
+- Checked: tests 10 of 10, contrast 33 of 33, no console errors, Mark as wrong + Undo still work.

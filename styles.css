@@ -91,7 +91,7 @@ table.all tr.grp th{background:#f2f2f7;padding:8px 12px;font-size:12px;font-weig
 .pri{background:#0066cc;color:#fff}.pri:hover{background:#0071e3}
 .btn.dk{background:#fff;color:#1d1d1f}.btn.dk:hover{background:#f5f5f7}
 .chip{border-radius:6px;padding:2px 8px;background:#f2f2f7;color:#424245}.chip.red{background:#ffe9e7;color:#d70015}.chip.amb{background:#fff3dc;color:#b35300}
-.h1{font-size:28px;font-weight:700;letter-spacing:-.022em}.h2{font-size:19px;font-weight:600;letter-spacing:-.015em}
+.h1{font-size:24px;font-weight:700;letter-spacing:-.02em}.h2{font-size:19px;font-weight:600;letter-spacing:-.015em}
 .headline{font-size:19px;letter-spacing:-.012em;color:#1d1d1f}
 .num{font-size:28px;font-weight:600;letter-spacing:-.02em}
 .sect{border-top:1px solid #f2f2f7}

@@ -38,11 +38,11 @@ function sug(r){ // suggested action (our assumption, see D44, D61)
   if(f.type==='quiet'){
     const lo=L.find(x=>x.type==='low');
     return {short:`ask ${ta} to check in`,title:`Ask ${ta} (TA) to check in with ${nm} in the lab.`,
-      why:L.length===1?'"gone quiet" is the only flag. Watch means one flag, less urgent.':`"gone quiet" comes before "${LAB[L[1].type].toLowerCase()}".`,
+      why:L.length===1?'"Gone quiet" is the only flag. One flag means "to watch", less urgent.':'"Gone quiet" is the strongest flag.',
       main:{k:'ta',label:`Email ${ta} (TA)`},alt:{k:'student',label:'Email '+nm},
       other:lo?`invite ${nm} to office hours (for the low ${lo.mid?'midterm':'quiz results'}).`:''};
   }
-  return {short:'invite to office hours',title:`Invite ${nm} to your office hours.`,why:`"${LAB[f.type].toLowerCase()}" is the strongest flag.`,
+  return {short:'invite to office hours',title:`Invite ${nm} to your office hours.`,why:`"${LAB[f.type]}" is the strongest flag.`,
     main:{k:'student',label:'Email '+nm},alt:{k:'ta',label:`Email ${ta} (TA)`},other:''};
 }
 const contacted=r=>!!st.contact[r.st.id];
@@ -52,7 +52,7 @@ const notContacted=()=>inLevel('now').filter(r=>!isDone(r));
 function chart(r){
   const a=r.act,W=D.current_week,vals=Object.values(a),lim=R.classMedian*LIMIT,mx=Math.max(...vals,lim*2.2,10),h=78,top=22,bw=50,step=70;
   const y=v=>top+h-(v/mx)*h;let s=`<svg viewBox="0 0 720 ${top+h+26}" width="100%" style="max-width:720px;display:block;margin-top:12px;font:11px -apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',system-ui,sans-serif" role="img" aria-label="${esc(chartText(r))}">`;
-  s+=`<line x1="0" x2="${W*step}" y1="${y(lim)}" y2="${y(lim)}" stroke="#d70015" stroke-dasharray="4 4"/><text x="${W*step+8}" y="${y(lim)+4}" fill="#d70015">half of class median (${half})</text>`;
+  s+=`<line x1="0" x2="${W*step}" y1="${y(lim)}" y2="${y(lim)}" stroke="#d70015" stroke-dasharray="4 4"/><text x="${W*step+8}" y="${y(lim)+4}" fill="#d70015">half the class median: ${half} min</text>`;
   for(let w=1;w<=W;w++){const v=a[w],x=10+(w-1)*step;
     if(v!==undefined){s+=`<rect x="${x}" y="${y(v)}" width="${bw}" height="${Math.max(top+h-y(v),0)}" rx="3" fill="${w===W?'#8e8e93':'#0066cc'}"/><text x="${x+bw/2}" y="${y(v)-4}" text-anchor="middle" fill="#424245">${v}</text>`}
     else s+=`<text x="${x+bw/2}" y="${top+h-4}" text-anchor="middle" fill="#636366">–</text>`;
@@ -153,9 +153,10 @@ function mainTasks(){const T=taskData(),c=T.c,nl=notOnList();let h=`<h1 class="h
   return h}
 function mainFacts(r){const s=r.st,g=G[s.group_id],L=live(r),f=L[0],A=sug(r),nm=first(s.name);
   const P=phrases(r),lv=level(r);
-  const stats=`<div class="headline">${P.length?P.map(p=>esc(p.long)).join(' '):'You marked every flag as wrong.'}</div><div class="chips">${r.facts.map(fl=>{const w=st.wrong[s.id+fl.type],red=!w&&fl===L[0]&&lv==='now';return `<span class="chip ${w?'x':red?'red':'amb'}">${LAB[fl.type]}</span>`}).join('')}<span class="sm muted" style="margin-left:4px">${lv==='now'?'Needs help now':lv==='watch'?'To watch':'All flags marked wrong'}</span></div>`;
+  const summary=`<div class="sect" style="border-top:0;padding-top:0">${P.length?P.map(p=>esc(p.long)).join(' '):'You marked every flag as wrong.'}</div>`;
+  const stats=`<div class="chips" style="margin-top:14px">${r.facts.map(fl=>{const w=st.wrong[s.id+fl.type],red=!w&&fl===L[0]&&lv==='now';return `<span class="chip ${w?'x':red?'red':'amb'}">${LAB[fl.type]}</span>`}).join('')}<span class="sm muted" style="margin-left:4px">${lv==='now'?'Needs help now':lv==='watch'?'To watch':'All flags marked wrong'}</span></div>`;
   let act='';
-  if(!A)act=`<div class="card" style="margin-top:16px;padding:18px 20px"><div class="kicker">Suggested action</div><h2 class="h2">None.</h2><div class="muted sm">You marked every flag for ${nm} as wrong, so ${nm} is off the list.</div></div>`;
+  if(!A)act=`<div class="card" style="margin-top:16px;padding:18px 20px"><div class="kicker">Suggested action</div><h2 class="h2">No action needed.</h2><div class="muted sm">You marked every flag for ${nm} as wrong, so ${nm} is off the list.</div></div>`;
   else act=`<div class="card pad act"><div class="kicker">Suggested action</div><div class="hd" style="align-items:flex-end;flex-wrap:wrap"><div><h2 class="h2">${esc(A.title)}</h2><div class="muted sm">Why: ${esc(A.why)}</div></div><div style="display:flex;gap:8px"><button type="button" class="btn pri" data-do="draft" data-k="${A.main.k}">${esc(A.main.label)}</button><button type="button" class="btn" data-do="draft" data-k="${A.alt.k}">${esc(A.alt.label)}</button></div></div>${A.other?`<div class="sm muted" style="margin-top:10px">Other option: ${esc(A.other)}</div>`:''}${contacted(r)?`<div class="sm" style="margin-top:10px;color:#1e7a34;font-weight:500">✓ Contacted: you wrote to ${esc(nm)}.</div>`:''}${st.asked[s.id]?`<div class="sm muted" style="margin-top:6px">You asked ${esc(st.asked[s.id])} (TA) to check in. ${isDone(r)?'This was the suggested action, so this task is done.':`This does not count as contacting ${esc(nm)}.`}</div>`:''}</div>`;
   const sects=r.facts.map(fl=>{const w=st.wrong[s.id+fl.type];let b='';
     if(fl.type==='handin')b=`<ul><li>${join(fl.items.map(i=>`${titleOf(i)} (${fmt(i.due_at)})`))}: no work handed in.</li></ul>`;
@@ -163,22 +164,22 @@ function mainFacts(r){const s=r.st,g=G[s.group_id],L=live(r),f=L[0],A=sug(r),nm=
     if(fl.type==='low')b=`<ul>${fl.mid?`<li>Midterm exam: ${pct(fl.mid.p)}. The pass mark is 50%.</li>`:''}${fl.quizzes.length?`<li>${fl.quizzes.map(q=>`${short(q.item.title)}: ${pct(q.p)}`).join('. ')}. Scores are the best attempt.</li>`:''}</ul>`;
     if(fl.type==='lowact')b=`<ul><li>About ${r.avgAll} minutes a week in weeks 1 to ${R.full}. Half of the class median is ${half}.</li><li>Low in every full week, so this is not a new drop.</li></ul>${r.facts.some(x=>x.type==='quiet')?'':chart(r)}`;
     const dot=fl===L[0]&&level(r)==='now'?'#d70015':'#c93400';
-    return `<div class="sect"><h3 class="h4"><span><span class="dot" style="background:${w?'#8e8e93':dot}"></span>${LAB[fl.type]}${w?' · marked wrong':''}</span><button type="button" class="lnk" data-do="wrong" data-t="${fl.type}">${w?'Undo: the flag is right':'This flag is wrong'}</button></h3><div class="${w?'wrongb':''}">${b}</div></div>`}).join('');
+    return `<div class="sect"><h3 class="h4"><span><span class="dot" style="background:${w?'#8e8e93':dot}"></span>${LAB[fl.type]}${w?' · marked wrong':''}</span><button type="button" class="lnk" data-do="wrong" data-t="${fl.type}" aria-label="${w?'Mark':'Mark'} &quot;${LAB[fl.type]}&quot; as ${w?'right':'wrong'}">${w?'Mark as right':'Mark as wrong'}</button></h3><div class="${w?'wrongb':''}">${b}</div></div>`}).join('');
   const also=[...r.toGrade.map(i=>`${titleOf(i)} was handed in and waits for your grading.`),...(r.onlyQuiz?[`${titleOf(r.onlyQuiz)} is missing, but one missing quiz alone gives no flag.`]:[])];
   const one=r.facts.length===1?'<div class="sm muted" style="margin-top:8px">No other flag for this student.</div>':'';
   return head(r,'sum')+`${stats}${act}
-  <div class="card" style="margin-top:16px"><h2 class="h2" style="padding:14px 20px;margin:0">What the data shows</h2>${sects}${one?`<div class="sect" style="padding-top:0;border:0">${one}</div>`:''}${also.length?`<div class="sect sm muted"><b style="color:#1d1d1f">Also in the data:</b> ${also.join(' ')}</div>`:''}<div class="sect sm muted"><b style="color:#1d1d1f">We do not know why.</b> The data shows what happened, not the reason.</div></div>`}
+  <div class="card" style="margin-top:16px"><h2 class="h2" style="padding:16px 20px 8px;margin:0">What the data shows</h2>${summary}${sects}${one?`<div class="sect" style="padding-top:0;border:0">${one}</div>`:''}${also.length?`<div class="sect sm muted"><b style="color:#1d1d1f">Also in the data:</b> ${also.join(' ')}</div>`:''}<div class="sect sm muted"><b style="color:#1d1d1f">We do not know why.</b> The data shows what happened, not the reason.</div></div>`}
 function head(r,tab){const s=r.st,g=G[s.group_id];
   return `<div class="hd"><div style="display:flex;gap:14px;align-items:center"><div class="av" style="width:48px;height:48px;font-size:16px">${s.name.split(' ').map(x=>x[0]).slice(0,2).join('')}</div><div><h1 class="h1" style="margin:0">${esc(s.name)}</h1><div class="muted">${g.name} · TA ${g.ta} · lab ${g.lab} · ${s.id}</div></div></div><nav class="seg" aria-label="Student views"><a href="#${s.id.toLowerCase()}" data-go="${s.id.toLowerCase()}" class="${tab==='sum'?'on':''}"${tab==='sum'?' aria-current="page"':''}>Summary</a><a href="#${s.id.toLowerCase()}-record" data-go="${s.id.toLowerCase()}-record" class="${tab==='record'?'on':''}"${tab==='record'?' aria-current="page"':''}>Full record</a></nav></div>`}
 function mainRecord(r){
   const rows=D.items.map(it=>{const c=cell(r,it);return `<tr><td style="padding:7px 20px;border-top:1px solid #e5e5ea">${esc(it.title)}${it.counts_toward_grade?'':' <span class="muted">(practice)</span>'}</td><td class="muted" style="border-top:1px solid #e5e5ea">${fmt(it.due_at)}</td><td style="border-top:1px solid #e5e5ea" class="${c.red?'rd':c.grey?'gy':''}">${c.t}${c.note?` <span class="cn">${c.note}</span>`:''}<div class="sm muted">${esc(c.tip)}</div></td></tr>`}).join('');
-  return head(r,'record')+`<div class="card" style="margin-top:20px"><h2 class="h2" style="padding:14px 20px;margin:0">Every item from course.json <span class="muted sm" style="font-weight:400">· scores are the best attempt</span></h2><table style="width:100%;border-collapse:collapse;font-size:13px"><caption class="sr">All items for ${esc(r.st.name)}, with due date and result</caption><thead><tr class="muted sm"><th scope="col" style="text-align:left;padding:6px 20px;font-weight:500">Item</th><th scope="col" style="text-align:left;font-weight:500">Due</th><th scope="col" style="text-align:left;font-weight:500">Result</th></tr></thead><tbody>${rows}</tbody></table><div style="padding:6px 20px 16px;border-top:1px solid #e5e5ea">${chart(r)}</div></div>`}
+  return head(r,'record')+`<div class="card" style="margin-top:20px"><h2 class="h2" style="padding:14px 20px;margin:0">All items <span class="muted sm" style="font-weight:400">· scores are the best attempt</span></h2><table style="width:100%;border-collapse:collapse;font-size:13px"><caption class="sr">All items for ${esc(r.st.name)}, with due date and result</caption><thead><tr class="muted sm"><th scope="col" style="text-align:left;padding:6px 20px;font-weight:500">Item</th><th scope="col" style="text-align:left;font-weight:500">Due</th><th scope="col" style="text-align:left;font-weight:500">Result</th></tr></thead><tbody>${rows}</tbody></table><div style="padding:6px 20px 16px;border-top:1px solid #e5e5ea">${chart(r)}</div></div>`}
 function drawerHtml(){const e=st.mail.e;
   return `<div class="scrim" data-do="close"></div><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="mailtitle">
-  <div class="hd" style="padding:20px 24px;border-bottom:1px solid #e5e5ea"><div><h2 class="h2" id="mailtitle" style="margin:0">${esc(e.title)}</h2><div class="muted sm">Check the text. You can change it before you send.</div></div><button type="button" class="x" data-do="close" aria-label="Close">✕</button></div>
-  <div style="padding:0 24px"><div class="mrow"><span class="muted mlab" id="tolab">To</span><span aria-labelledby="tolab">${esc(e.to)}</span><span class="sm muted" style="margin-left:auto">Set by the action you chose</span></div><div class="mrow"><label class="muted mlab" for="mailsub">Subject</label><input id="mailsub" class="minp" value="${esc(e.subject)}"></div><label for="mailbody" class="muted sm" style="display:block;padding:12px 0 0">Message</label></div>
+  <div class="hd" style="padding:20px 24px;border-bottom:1px solid #e5e5ea"><div><h2 class="h2" id="mailtitle" style="margin:0">${esc(e.title)}</h2><div class="muted sm">Read and edit the text before you send it.</div></div><button type="button" class="x" data-do="close" aria-label="Close">✕</button></div>
+  <div style="padding:0 24px"><div class="mrow"><span class="muted mlab" id="tolab">To</span><span aria-labelledby="tolab">${esc(e.to)}</span><span class="sm muted" style="margin-left:auto">From the suggested action</span></div><div class="mrow"><label class="muted mlab" for="mailsub">Subject</label><input id="mailsub" class="minp" value="${esc(e.subject)}"></div><label for="mailbody" class="muted sm" style="display:block;padding:12px 0 0">Message</label></div>
   <textarea id="mailbody" aria-describedby="mailerr" style="flex:1;width:100%;border:0;padding:8px 24px 16px;font:inherit;line-height:1.6;resize:none">${esc(e.body)}</textarea>
-  <div style="padding:16px 24px;border-top:1px solid #e5e5ea"><div style="display:flex;gap:8px;align-items:center"><button type="button" class="btn pri" data-do="sent">Send</button><button type="button" class="btn" data-do="close">Cancel</button></div><div class="sm" id="mailerr" role="alert" style="color:#d70015;margin-top:8px"></div><div class="sm muted" style="margin-top:4px">Demo: nothing is really sent. Marks reset when you reload.</div></div></aside>`}
+  <div style="padding:16px 24px;border-top:1px solid #e5e5ea"><div style="display:flex;gap:8px;align-items:center"><button type="button" class="btn pri" data-do="sent">Send</button><button type="button" class="btn" data-do="close">Cancel</button></div><div class="sm" id="mailerr" role="alert" style="color:#d70015;margin-top:8px"></div><div class="sm muted" style="margin-top:4px">Demo only: no email is sent. Reloading the page clears your changes.</div></div></aside>`}
 function toastHtml(){const t=st.toast;if(!t)return '';
   const undo=t.undo?`<button type="button" class="btn dk" data-do="undo">Undo</button>`:'';
   let main='',next='';
@@ -206,7 +207,7 @@ const TABS=[['help','Who needs help'],['home','Home'],['announcements','Announce
 function railHtml(){const on=st.view==='tab'?st.tabName:'help';
   const it=([k,n])=>k==='help'?`<a href="#${(st.sel||'').toLowerCase()}" data-go="${(st.sel||'').toLowerCase()}" class="tb${on==='help'?' on':''}"${on==='help'?' aria-current="page"':''}>${n}</a>`
     :`<a href="#tab-${k}" data-go="tab-${k}" class="tb soon${on===k?' on':''}"${on===k?' aria-current="page"':''} aria-label="${n}, in progress">${n}</a>`;
-  return TABS.map(it).join('')+`<span class="tbn">Grey tabs: in progress, not built in this case study</span>`}
+  return TABS.map(it).join('')+`<span class="tbn">Grey tabs: not built in this case study</span>`}
 function tabPage(){const n=(TABS.find(x=>x[0]===st.tabName)||[,''])[1];
   return `<main class="main" id="main"><h1 class="h1">${n}</h1><div class="card pad" style="max-width:640px"><h2 class="h2">In progress. Not built in this case study.</h2><p class="muted" style="margin:6px 0 0">This case study builds one flow: who is falling behind, why, and what to do this week. That flow is under "Who needs help".</p><p style="margin:12px 0 0"><a href="#${(st.sel||'').toLowerCase()}" data-go="${(st.sel||'').toLowerCase()}">Go to Who needs help</a></p></div></main>`}
 function render(){
@@ -279,9 +280,9 @@ document.addEventListener('click',ev=>{
     st.toast={kind:'sent',label:e.sentLabel,stays,undo:{t:'sent',ids:e.ids,prevC,prevW,prevA,quiz:e.kind==='quiz'}};closeMail()}
 });
 // ---------- start ----------
-$('#sub').textContent=`· Week ${D.current_week} of ${D.course.weeks_in_term} · data from ${new Date(D.as_of).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`;
+$('#sub').textContent=`· Data from ${new Date(D.as_of).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`;
 $('#ttl').textContent=D.course.code+' '+D.course.title;
-$('#partial').textContent='Week '+D.current_week+' not over';
+$('#partial').textContent='Week '+D.current_week+' in progress';
 st.sel=(inLevel('now')[0]||flagged[0]||{st:{}}).st.id;st.tab='sum';
 route();
 }
