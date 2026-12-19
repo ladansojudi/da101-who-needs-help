@@ -30,19 +30,19 @@ function sug(r){ // suggested action (our assumption, see D44, D61)
   if(f.type==='handin'){
     const q=L.find(x=>x.type==='quiet'&&x.zero),lo=L.find(x=>x.type==='low'),la=L.find(x=>x.type==='lowact');
     const n=f.items.length;
-    return {short:'write to '+nm,title:`Write to ${nm}. Offer an extension if there is a reason.`,
-      why:`${n} item${n>1?'s are':' is'} not handed in. This is the strongest flag.`,
+    return {short:'write to '+nm,title:`Write to ${nm} this week.`,
+      why:`${n} item${n>1?'s are':' is'} not handed in. Missing work is the most urgent flag. In the email, ask how ${nm} is and offer more time if there is a good reason.`,
       main:{k:'student',label:'Email '+nm},alt:{k:'ta',label:`Email ${ta} (TA)`},
-      other:q?`ask ${ta} to see ${nm} in the lab (${g.lab}).`:lo?`invite ${nm} to your office hours (for low results).`:la?`invite ${nm} to your office hours (for low online time).`:''};
+      other:q?`Ask ${ta} to see ${nm} in the lab (${g.lab}).`:lo?`Invite ${nm} to your office hours (for low results).`:la?`Invite ${nm} to your office hours (for low online time).`:''};
   }
   if(f.type==='quiet'){
     const lo=L.find(x=>x.type==='low');
     return {short:`ask ${ta} to check in`,title:`Ask ${ta} (TA) to check in with ${nm} in the lab.`,
-      why:L.length===1?'"Gone quiet" is the only flag. One flag means "to watch", less urgent.':'"Gone quiet" is the strongest flag.',
+      why:(L.length===1?'Online time dropped, and this is the only flag, so a light check is enough. ':'Online time dropped. This is the most urgent flag. ')+`${ta} sees ${nm} in the lab every week (${g.lab}).`,
       main:{k:'ta',label:`Email ${ta} (TA)`},alt:{k:'student',label:'Email '+nm},
-      other:lo?`invite ${nm} to office hours (for the low ${lo.mid?'midterm':'quiz results'}).`:''};
+      other:lo?`Invite ${nm} to office hours (for the low ${lo.mid?'midterm':'quiz results'}).`:''};
   }
-  return {short:'invite to office hours',title:`Invite ${nm} to your office hours.`,why:`"${LAB[f.type]}" is the strongest flag.`,
+  return {short:'invite to office hours',title:`Invite ${nm} to your office hours.`,why:`"${LAB[f.type]}" is the most urgent flag.`,
     main:{k:'student',label:'Email '+nm},alt:{k:'ta',label:`Email ${ta} (TA)`},other:''};
 }
 const contacted=r=>!!st.contact[r.st.id];
@@ -157,10 +157,10 @@ function mainFacts(r){const s=r.st,g=G[s.group_id],L=live(r),f=L[0],A=sug(r),nm=
   const stats=`<div class="chips" style="margin-top:14px">${r.facts.map(fl=>{const w=st.wrong[s.id+fl.type],red=!w&&fl===L[0]&&lv==='now';return `<span class="chip ${w?'x':red?'red':'amb'}">${LAB[fl.type]}</span>`}).join('')}<span class="sm muted" style="margin-left:4px">${lv==='now'?'Needs help now':lv==='watch'?'To watch':'All flags marked wrong'}</span></div>`;
   let act='';
   if(!A)act=`<div class="card" style="margin-top:16px;padding:18px 20px"><div class="kicker">Suggested action</div><h2 class="h2">No action needed.</h2><div class="muted sm">You marked every flag for ${nm} as wrong, so ${nm} is off the list.</div></div>`;
-  else act=`<div class="card pad act"><div class="kicker">Suggested action</div><div class="hd" style="align-items:flex-end;flex-wrap:wrap"><div><h2 class="h2">${esc(A.title)}</h2><div class="muted sm">Why: ${esc(A.why)}</div></div><div style="display:flex;gap:8px"><button type="button" class="btn pri" data-do="draft" data-k="${A.main.k}">${esc(A.main.label)}</button><button type="button" class="btn" data-do="draft" data-k="${A.alt.k}">${esc(A.alt.label)}</button></div></div>${A.other?`<div class="sm muted" style="margin-top:10px">Other option: ${esc(A.other)}</div>`:''}${contacted(r)?`<div class="sm" style="margin-top:10px;color:#1e7a34;font-weight:500">✓ Contacted: you wrote to ${esc(nm)}.</div>`:''}${st.asked[s.id]?`<div class="sm muted" style="margin-top:6px">You asked ${esc(st.asked[s.id])} (TA) to check in. ${isDone(r)?'This was the suggested action, so this task is done.':`This does not count as contacting ${esc(nm)}.`}</div>`:''}</div>`;
+  else act=`<div class="card pad act"><div class="kicker">Suggested action</div><div class="hd" style="align-items:flex-end;flex-wrap:wrap"><div><h2 class="h2">${esc(A.title)}</h2><div class="muted sm" style="max-width:520px;margin-top:2px">${esc(A.why)}</div></div><div style="display:flex;gap:8px"><button type="button" class="btn pri" data-do="draft" data-k="${A.main.k}">${esc(A.main.label)}</button><button type="button" class="btn" data-do="draft" data-k="${A.alt.k}">${esc(A.alt.label)}</button></div></div>${A.other?`<div class="sm muted" style="margin-top:10px"><b style="font-weight:500;color:#424245">Or:</b> ${esc(A.other)}</div>`:''}${contacted(r)?`<div class="sm" style="margin-top:10px;color:#1e7a34;font-weight:500">✓ Contacted: you wrote to ${esc(nm)}.</div>`:''}${st.asked[s.id]?`<div class="sm muted" style="margin-top:6px">You asked ${esc(st.asked[s.id])} (TA) to check in. ${isDone(r)?'This was the suggested action, so this task is done.':`This does not count as contacting ${esc(nm)}.`}</div>`:''}</div>`;
   const sects=r.facts.map(fl=>{const w=st.wrong[s.id+fl.type];let b='';
-    if(fl.type==='handin')b=`<ul><li>${join(fl.items.map(i=>`${titleOf(i)} (${fmt(i.due_at)})`))}: no work handed in.</li></ul>`;
-    if(fl.type==='quiet')b=`<ul>${fl.zero?`<li>0 minutes online in weeks ${R.full-1} and ${R.full}.</li>`:''}<li>Weeks ${R.full-2} to ${R.full}: about ${r.avgLate} minutes a week. Weeks 1 to 4: about ${r.avgEarly} minutes a week.</li></ul>${chart(r)}`;
+    if(fl.type==='handin')b=`<ul>${fl.items.map(i=>`<li>${titleOf(i)} <span class="muted">· due ${fmt(i.due_at)}</span></li>`).join('')}</ul>`;
+    if(fl.type==='quiet')b=`<ul>${fl.zero?`<li>0 minutes online in weeks ${R.full-1} and ${R.full}.</li>`:''}<li>Weeks 1 to 4: about ${r.avgEarly} minutes a week. Weeks ${R.full-2} to ${R.full}: about ${r.avgLate} minutes a week.</li></ul>${chart(r)}`;
     if(fl.type==='low')b=`<ul>${fl.mid?`<li>Midterm exam: ${pct(fl.mid.p)}. The pass mark is 50%.</li>`:''}${fl.quizzes.length?`<li>${fl.quizzes.map(q=>`${short(q.item.title)}: ${pct(q.p)}`).join('. ')}. Scores are the best attempt.</li>`:''}</ul>`;
     if(fl.type==='lowact')b=`<ul><li>About ${r.avgAll} minutes a week in weeks 1 to ${R.full}. Half of the class median is ${half}.</li><li>Low in every full week, so this is not a new drop.</li></ul>${r.facts.some(x=>x.type==='quiet')?'':chart(r)}`;
     const dot=fl===L[0]&&level(r)==='now'?'#d70015':'#c93400';
@@ -168,7 +168,7 @@ function mainFacts(r){const s=r.st,g=G[s.group_id],L=live(r),f=L[0],A=sug(r),nm=
   const also=[...r.toGrade.map(i=>`${titleOf(i)} was handed in and waits for your grading.`),...(r.onlyQuiz?[`${titleOf(r.onlyQuiz)} is missing, but one missing quiz alone gives no flag.`]:[])];
   const one=r.facts.length===1?'<div class="sm muted" style="margin-top:8px">No other flag for this student.</div>':'';
   return head(r,'sum')+`${stats}${act}
-  <div class="card" style="margin-top:16px"><h2 class="h2" style="padding:16px 20px 8px;margin:0">What the data shows</h2>${summary}${sects}${one?`<div class="sect" style="padding-top:0;border:0">${one}</div>`:''}${also.length?`<div class="sect sm muted"><b style="color:#1d1d1f">Also in the data:</b> ${also.join(' ')}</div>`:''}<div class="sect sm muted"><b style="color:#1d1d1f">We do not know why.</b> The data shows what happened, not the reason.</div></div>`}
+  <div class="card" style="margin-top:16px"><h2 class="h2" style="padding:16px 20px 8px;margin:0">What the data shows</h2>${sects}${one?`<div class="sect" style="padding-top:0;border:0">${one}</div>`:''}${also.length?`<div class="sect sm muted"><b style="color:#1d1d1f">Also in the data:</b> ${also.join(' ')}</div>`:''}<div class="sect sm muted"><b style="color:#1d1d1f">We do not know why.</b> The data shows what happened, not the reason.</div></div>`}
 function head(r,tab){const s=r.st,g=G[s.group_id];
   return `<div class="hd"><div style="display:flex;gap:14px;align-items:center"><div class="av" style="width:48px;height:48px;font-size:16px">${s.name.split(' ').map(x=>x[0]).slice(0,2).join('')}</div><div><h1 class="h1" style="margin:0">${esc(s.name)}</h1><div class="muted">${g.name} · TA ${g.ta} · lab ${g.lab} · ${s.id}</div></div></div><nav class="utabs" aria-label="Student views"><a href="#${s.id.toLowerCase()}" data-go="${s.id.toLowerCase()}" class="${tab==='sum'?'on':''}"${tab==='sum'?' aria-current="page"':''}>Summary</a><a href="#${s.id.toLowerCase()}-record" data-go="${s.id.toLowerCase()}-record" class="${tab==='record'?'on':''}"${tab==='record'?' aria-current="page"':''}>Full record</a></nav></div>`}
 function mainRecord(r){

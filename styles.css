@@ -108,8 +108,8 @@ table.all tr.grp th{background:#f5f5f7;color:#424245}
 :focus-visible{outline:3px solid #0066cc;outline-offset:2px;border-radius:6px}
 .tipbox,[data-tip]:hover::after,[data-tip]:focus-visible::after{background:rgba(29,29,31,.94);border-radius:10px}
 
-/* view switch centred in the page header (person chose, 19 Dec) */
-.subbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+/* view switch next to the page title, on the left (19 Dec) */
+.subbar{display:flex;align-items:center;justify-content:flex-start;gap:24px}
 
 /* inner page tabs: lighter than the main view switch, so the levels look different */
 .utabs{display:flex;gap:18px;align-self:flex-end}.utabs a{padding:6px 0;font-size:13px;font-weight:500;color:#636366;border-bottom:2px solid transparent}.utabs a:hover{text-decoration:none;color:#1d1d1f}.utabs a.on{color:#1d1d1f;border-bottom-color:#1d1d1f}

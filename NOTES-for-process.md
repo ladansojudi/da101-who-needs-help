@@ -89,3 +89,15 @@ Raw notes only. PROCESS.md is written in step 12.
   Colours now only on the student page. The section titles ("Needs help now", "To watch") already give the level.
 - Inner tabs: "Summary | Full record" is now a light underline tab, not a second segmented switch, so the main
   view switch and the inner tabs look like different levels. The table switch has a label "Order".
+- View switch moved again: centre was wrong (person). Now on the left, right next to the page title.
+  Reason: it sits next to the content it changes and is read in order: title, then view (Gestalt proximity).
+- Student page review (Nour El-Sayed):
+  - Action title is one clear task: "Write to Nour this week." The "extension" part moved into the reason line
+    ("offer more time if there is a good reason"), which matches the email draft.
+  - "Why" no longer says "strongest flag" (system words). It gives the fact and the reason in plain words.
+    For a TA action it says why the TA: the TA sees the student in the lab every week.
+  - "Other option:" -> "Or:".
+  - The summary sentence in "What the data shows" was removed: it repeated the flag sections below it.
+  - Missing items: one per line with "due <date>", easier to scan than one long sentence.
+  - Online weeks written in time order: weeks 1 to 4 first, then weeks 5 to 7.
+  Same actions, same buttons, same emails.
