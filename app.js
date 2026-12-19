@@ -34,14 +34,14 @@ function sug(r){ // suggested action (our assumption, see D44, D61)
     const q=L.find(x=>x.type==='quiet'&&x.zero),lo=L.find(x=>x.type==='low'),la=L.find(x=>x.type==='lowact');
     const n=f.items.length;
     return {short:'write to '+nm,title:`Write to ${nm} this week.`,
-      why:`${n} item${n>1?'s are':' is'} not handed in. Missing work is the most urgent flag. In the email, ask how ${nm} is and offer more time if there is a good reason.`,
+      why:`${n} item${n>1?'s are':' is'} not handed in. This is the most urgent flag.`,
       main:{k:'student',label:'Email '+nm},alt:{k:'ta',label:`Email ${ta} (TA)`},
       other:q?`Ask ${ta} to see ${nm} in the lab (${g.lab}).`:lo?`Invite ${nm} to your office hours (for low results).`:la?`Invite ${nm} to your office hours (for low online time).`:''};
   }
   if(f.type==='quiet'){
     const lo=L.find(x=>x.type==='low');
     return {short:`ask ${ta} to check in`,title:`Ask ${ta} (TA) to check in with ${nm} in the lab.`,
-      why:(L.length===1?'Online time dropped, and this is the only flag, so a light check is enough. ':'Online time dropped. This is the most urgent flag. ')+`${ta} runs ${nm}'s lab every week (${g.lab}).`,
+      why:(L.length===1?'Online time dropped. Only one flag, so a light check is enough. ':'Online time dropped. This is the most urgent flag. ')+`${ta} runs ${nm}'s lab (${g.lab}).`,
       main:{k:'ta',label:`Email ${ta} (TA)`},alt:{k:'student',label:'Email '+nm},
       other:lo?`Invite ${nm} to office hours (for the low ${lo.mid?'midterm':'quiz results'}).`:''};
   }
@@ -63,7 +63,7 @@ function chart(r){ // bar chart: this student's minutes per week, with the class
     else s+=`<text x="${x+bw/2}" y="${top+h-5}" text-anchor="middle" fill="#636366">–</text>`;
     s+=`<text x="${x+bw/2}" y="${top+h+16}" text-anchor="middle" fill="#636366">Week ${w}</text>`}
   s+=`<line x1="0" x2="${VW}" y1="${y(med)}" y2="${y(med)}" stroke="#8e8e93" stroke-width="1.5"/><line x1="0" x2="${VW}" y1="${y(lim)}" y2="${y(lim)}" stroke="#d70015" stroke-width="1.5" stroke-dasharray="5 4"/>`;
-  return s+`</svg><div class="sm muted" style="margin-top:6px">Week ${W} is not over, so it is not used in the flags.</div></div>`}
+  return s+`</svg></div>`}
 function chartText(r){const W=D.current_week,a=r.act,p=[];for(let w=1;w<=W;w++)p.push(`week ${w}${w===W?' (not over)':''}: ${a[w]===undefined?'no data':a[w]+' minutes'}`);return 'Minutes online per week. '+p.join(', ')+`. Class median ${R.classMedian} minutes. Half of the class median is ${half} minutes.`}
 // ---------- cell text for tables ----------
 function cell(r,it){const s=r.st,rows=r.byItem[it.id]||[],g=rows.filter(x=>x.status==='graded'&&x.score!=null);
@@ -150,15 +150,15 @@ function listHtml(){
   if(no.length)h+=`<div class="sec"><h2 class="sech">All flags marked wrong</h2><span class="n">${no.length}</span></div>${no.map(listCard).join('')}`;
   h+=`<div class="rail-f"><a href="#all" data-go="all" class="allb">See all ${R.rows.length} students <span aria-hidden="true">›</span></a><a href="#tasks" data-go="tasks">Who is not on the list, and why (${notOnList().n})</a></div>`;
   return h}
-function mainTasks(){const T=taskData(),c=T.c,nl=notOnList();let h=`<h1 class="h1">To do</h1><div class="muted" style="margin-bottom:16px">Things for you and the TAs, not for one student.</div>`;
+function mainTasks(){const T=taskData(),c=T.c,nl=notOnList();let h=`<h1 class="h1" style="margin-bottom:16px">To do</h1>`;
   for(const [id,ids] of Object.entries(T.gr)){const it=R.items[id],days=Math.round((new Date(D.as_of.slice(0,10))-new Date(it.due_at.slice(0,10)))/864e5);
-    h+=`<div class="card pad"><div class="kicker" style="color:#b35300">Your grading</div><h2 class="h2">Grade ${titleOf(it)} (${ids.length} need grading)</h2><div class="muted">Due ${fmt(it.due_at)}, ${days} days ago. The students did their part. Do this in your gradebook. This app does not grade.</div><div class="chips" style="margin-top:10px">${ids.map(i=>`<span class="chip">${esc(S[i].st.name)}</span>`).join('')}</div></div>`}
-  if(c){const q=short(c.item.title);h+=`<div class="card pad act"><div class="kicker">Suggested action</div><div class="hd" style="align-items:flex-end;flex-wrap:wrap"><div><h2 class="h2">Check ${q} with the TAs</h2><div class="muted">${c.low} of ${c.took} students who took ${q} scored below 50% (best attempt). This looks like a problem with the quiz or the topic, so low ${q} scores do not count in student flags. A missing ${q} does.</div></div>${st.quizSent?'<span class="ok">✓ Email sent</span>':'<button type="button" class="btn pri" data-do="quizmail">Email both TAs</button>'}</div><div class="sm muted" style="margin-top:10px">${c.none.length} of ${c.active} students have no graded ${q}: ${c.none.map(s=>s.name).join(', ')}.</div></div>`}
-  h+=`<div class="card pad"><div class="kicker" style="color:#636366">For your information</div><h2 class="h2">Who is not on the list, and why</h2><ul class="muted" style="margin:6px 0 0;padding-left:18px">${nl.html}</ul></div>`;
+    h+=`<div class="card pad"><div class="kicker" style="color:#b35300">Your grading</div><h2 class="h2">Grade ${titleOf(it)} (${ids.length} need grading)</h2><div class="muted">Due ${fmt(it.due_at)}, ${days} days ago. Grade them in your gradebook.</div><div class="chips" style="margin-top:10px">${ids.map(i=>`<span class="chip">${esc(S[i].st.name)}</span>`).join('')}</div></div>`}
+  if(c){const q=short(c.item.title);h+=`<div class="card pad act"><div class="kicker">Suggested action</div><div class="hd" style="align-items:flex-end;flex-wrap:wrap"><div><h2 class="h2">Check ${q} with the TAs</h2><div class="muted">${c.low} of ${c.took} students scored under 50%. Low ${q} scores do not count in flags. A missing ${q} still does.</div></div>${st.quizSent?'<span class="ok">✓ Email sent</span>':'<button type="button" class="btn pri" data-do="quizmail">Email both TAs</button>'}</div><div class="sm muted" style="margin-top:10px">${c.none.length} of ${c.active} students have no graded ${q}: ${c.none.map(s=>s.name).join(', ')}.</div></div>`}
+  h+=`<div class="card pad"><h2 class="h2">Who is not on the list, and why</h2><ul class="muted" style="margin:6px 0 0;padding-left:18px">${nl.html}</ul></div>`;
   if(!Object.keys(T.gr).length&&!c)h+=`<div class="card pad"><div class="muted">Nothing to do for the course this week.</div></div>`;
   return h}
 function keyFacts(r){ // three numbers from course.json, same for every student, so pages can be compared
-  const online=r.avgLate!==undefined?{v:r.avgLate+' min',s:`a week, weeks ${R.full-2} to ${R.full} · was ${r.avgEarly} in weeks 1 to 4`}:{v:(r.avgAll??'–')+' min',s:`a week on average, weeks 1 to ${R.full}`};
+  const online=r.avgLate!==undefined?{v:r.avgLate+' min',s:`a week now · was ${r.avgEarly}`}:{v:(r.avgAll??'–')+' min',s:'a week on average'};
   const missedMid=r.missing.some(i=>i.category==='exam');
   const mid=r.mid?{v:pct(r.mid.p),s:'pass mark 50%'}:missedMid?{v:'Missed',s:'no exam handed in'}:{v:'–',s:'no grade'};
   const n=r.missing.length;
@@ -179,15 +179,15 @@ function mainFacts(r){const s=r.st,g=G[s.group_id],L=live(r),f=L[0],A=sug(r),nm=
     const dot=fl===L[0]&&level(r)==='now'?'#d70015':'#c93400';
     return `<div class="sect"><h3 class="h4"><span><span class="dot" style="background:${w?'#8e8e93':dot}"></span>${LAB[fl.type]}${w?' · marked wrong':''}</span><button type="button" class="lnk" data-do="wrong" data-t="${fl.type}" aria-label="${w?'Mark':'Mark'} &quot;${LAB[fl.type]}&quot; as ${w?'right':'wrong'}">${w?'Mark as right':'Mark as wrong'}</button></h3><div class="${w?'wrongb':''}">${b}</div></div>`}).join('');
   const also=[...r.toGrade.map(i=>`${titleOf(i)} was handed in and waits for your grading.`),...(r.onlyQuiz?[`${titleOf(r.onlyQuiz)} is missing, but one missing quiz alone gives no flag.`]:[])];
-  const one=r.facts.length===1?'<div class="sm muted" style="margin-top:8px">No other flag for this student.</div>':'';
+  const one='';
   return head(r,'sum')+`<div class="sgrid"><div class="scol">${act}
-  <div class="card evid"><h2 class="h2" style="padding:18px 20px 4px;margin:0">What the data shows</h2><div class="evk">${stats}</div>${sects}${one?`<div class="sect" style="padding-top:0;border:0">${one}</div>`:''}${also.length?`<div class="sect sm muted"><b style="color:#1d1d1f">Also in the data:</b> ${also.join(' ')}</div>`:''}<div class="sect sm muted"><b style="color:#1d1d1f">We do not know why.</b> The data shows what happened, not the reason.</div></div></div></div>`}
+  <div class="card evid"><h2 class="h2" style="padding:18px 20px 4px;margin:0">What the data shows</h2><div class="evk">${stats}</div>${sects}${one?`<div class="sect" style="padding-top:0;border:0">${one}</div>`:''}${also.length?`<div class="sect sm muted"><b style="color:#1d1d1f">Also in the data:</b> ${also.join(' ')}</div>`:''}<div class="sect sm muted">We do not know why. The data shows what happened, not the reason.</div></div></div></div>`}
 function head(r,tab){const s=r.st,g=G[s.group_id],lv=level(r),id=s.id.toLowerCase();
   const pill=lv==='now'?'<span class="pill red">Needs help now</span>':lv==='watch'?'<span class="pill amb">To watch</span>':lv==='none'?'<span class="pill">All flags marked wrong</span>':'';
   const t=(k,href,label)=>`<a href="#${href}" data-go="${href}" class="${tab===k?'on':''}"${tab===k?' aria-current="page"':''}>${label}</a>`;
   const f=(l,v,c)=>`<div${c?` class="${c}"`:''}><dt>${l}</dt><dd>${v}</dd></div>`;
   const meta=[s.id,g.name,'TA '+esc(g.ta),'Lab '+g.lab,'Last active '+(s.last_active_at?fmt(s.last_active_at):'–')].map(x=>`<span>${x}</span>`).join('');
-  return `<header class="phead"><div class="av pav" aria-hidden="true">${s.name.split(' ').map(x=>x[0]).slice(0,2).join('')}</div><div class="pmain"><div class="pname"><h1 class="h1">${esc(s.name)}</h1>${pill}</div><div class="pmeta">${meta}</div><div class="pmail"><a href="mailto:${esc(s.email)}" onclick="return false" title="Demo: opens nothing">${esc(s.email)}</a> · enrolled ${fmt(s.enrolled_on)}</div></div></header><nav class="utabs ubar" aria-label="Student views">${t('sum',id,'Summary')}${t('record',id+'-record','Full record')}</nav>`}
+  return `<header class="phead"><div class="av pav" aria-hidden="true">${s.name.split(' ').map(x=>x[0]).slice(0,2).join('')}</div><div class="pmain"><div class="pname"><h1 class="h1">${esc(s.name)}</h1>${pill}</div><div class="pmeta">${meta}</div><div class="pmail"><a href="mailto:${esc(s.email)}" onclick="return false" title="Demo: opens nothing">${esc(s.email)}</a></div></div></header><nav class="utabs ubar" aria-label="Student views">${t('sum',id,'Summary')}${t('record',id+'-record','Full record')}</nav>`}
 function mainRecord(r){
   const rows=D.items.map(it=>{const c=cell(r,it);return `<tr><td style="padding:7px 20px;border-top:1px solid #e5e5ea">${esc(it.title)}${it.counts_toward_grade?'':' <span class="muted">(practice)</span>'}</td><td class="muted" style="border-top:1px solid #e5e5ea">${fmt(it.due_at)}</td><td style="border-top:1px solid #e5e5ea" class="${c.red?'rd':c.grey?'gy':''}">${c.t}${c.note?` <span class="cn">${c.note}</span>`:''}<div class="sm muted">${esc(c.tip)}</div></td></tr>`}).join('');
   return head(r,'record')+`<div class="card" style="margin-top:20px"><h2 class="h2" style="padding:14px 20px;margin:0">All items <span class="muted sm" style="font-weight:400">· scores are the best attempt</span></h2><table style="width:100%;border-collapse:collapse;font-size:13px"><caption class="sr">All items for ${esc(r.st.name)}, with due date and result</caption><thead><tr class="muted sm"><th scope="col" style="text-align:left;padding:6px 20px;font-weight:500">Item</th><th scope="col" style="text-align:left;font-weight:500">Due</th><th scope="col" style="text-align:left;font-weight:500">Result</th></tr></thead><tbody>${rows}</tbody></table><div style="padding:6px 20px 16px;border-top:1px solid #e5e5ea">${chart(r)}</div></div>`}
@@ -224,7 +224,7 @@ const TABS=[['help','Who needs help'],['home','Home'],['assignments','Assignment
 function railHtml(){const on=st.view==='tab'?st.tabName:'help';
   const it=([k,n])=>k==='help'?`<a href="#${(st.sel||'').toLowerCase()}" data-go="${(st.sel||'').toLowerCase()}" class="tb${on==='help'?' on':''}"${on==='help'?' aria-current="page"':''}>${n}</a>`
     :`<a href="#tab-${k}" data-go="tab-${k}" class="tb soon${on===k?' on':''}"${on===k?' aria-current="page"':''} aria-label="${n}, in progress">${n}</a>`;
-  return TABS.map(it).join('')+`<span class="tbn">Grey tabs: not built in this case study</span>`}
+  return TABS.map(it).join('')}
 const PLAN={ // plan only: not built, the brief asks for one flow. Every line is our assumption.
  home:{what:'The course start page for Mila and the TAs.',items:['Coming up: what is due in the next 7 days (Assignment 3 and Quiz 7 on 1 Nov).','To do: what needs grading, with a count (Assignment 2: 6 hand-ins), and how many students need help now, with a link.','Announcements to the whole class.'],link:'It sends Mila to "Who needs help" each week, so she does not have to remember to check.'},
  assignments:{what:'Every graded item of the course: 8 quizzes, 3 assignments, the midterm and the final project, plus the practice set.',items:['Items grouped by type (quizzes, assignments, exams, project). For each: due date, handed in, missing, waiting for grading.','Late and extension rules from the grading policy, next to each item.','Results that are low for the whole class (like Quiz 4), so Mila can fix the item, not blame the students.'],link:'"Not handing in" and the Quiz 4 rule use the same data. The list would link to each item here.'},
@@ -240,7 +240,7 @@ function render(){
   const title=st.view==='all'?`<div><a href="#${back}" data-go="${back}" class="sm">‹ Who needs help</a></div>`:`<div class="ptitle">Who needs help <span class="muted sm" style="font-weight:400;margin-left:6px">Week ${D.current_week} of ${D.course.weeks_in_term}</span></div>`;
   const wrap=inner=>`<div class="col"><div class="subbar">${title}</div><div class="row">${inner}</div></div>`;
   if(st.view==='tab'){$('#body').innerHTML=tabPage()}
-  else if(st.view==='all'){$('#body').innerHTML=wrap(`<main class="main" id="main" style="padding:20px 24px;width:100%;max-width:none"><div class="hd"><h1 class="h1">All students <span class="muted" style="font-weight:400">${R.rows.length}</span></h1><div style="display:flex;align-items:center;gap:8px"><span class="sm muted">Order</span><div class="seg" role="group" aria-label="Order of the table"><button type="button" data-go="all" class="${st.allBy==='flag'?'on':''}" aria-pressed="${st.allBy==='flag'}">Flagged first</button><button type="button" data-go="all-group" class="${st.allBy==='group'?'on':''}" aria-pressed="${st.allBy==='group'}">By group</button></div></div></div><div class="legend"><span><b>${inLevel('now').length}</b> need help now</span><span><b>${inLevel('watch').length}</b> to watch</span><span><b>${R.rows.length-inLevel('now').length-inLevel('watch').length}</b> no flag or left</span><span class="sep"></span><span><i class="sw swr"></i>missing or under 50%</span><span><i class="sw swg"></i>not due, not joined, left or excused</span><span class="muted">Best attempt counts. ${short(R.classLow.Q4?R.classLow.Q4.item.title:'')} is low for most of the class, so it does not count in flags.</span></div><div class="card allwrap" tabindex="0" aria-label="All students table, scrolls">${allTable()}</div><p class="sm muted" style="margin-top:10px">– means there is no row in the data. Small words under a score: late (the penalty is already in the score), bonus (more than full points), ext. (extension). The practice set does not count toward the grade. Week ${D.current_week} is not over (grey, in italics). Students with the same name have different IDs and groups.</p></main>`)}
+  else if(st.view==='all'){$('#body').innerHTML=wrap(`<main class="main" id="main" style="padding:20px 24px;width:100%;max-width:none"><div class="hd"><h1 class="h1">All students <span class="muted" style="font-weight:400">${R.rows.length}</span></h1><div style="display:flex;align-items:center;gap:8px"><span class="sm muted">Order</span><div class="seg" role="group" aria-label="Order of the table"><button type="button" data-go="all" class="${st.allBy==='flag'?'on':''}" aria-pressed="${st.allBy==='flag'}">Flagged first</button><button type="button" data-go="all-group" class="${st.allBy==='group'?'on':''}" aria-pressed="${st.allBy==='group'}">By group</button></div></div></div><div class="legend"><span><b>${inLevel('now').length}</b> need help now</span><span><b>${inLevel('watch').length}</b> to watch</span><span><b>${R.rows.length-inLevel('now').length-inLevel('watch').length}</b> no flag or left</span><span class="sep"></span><span><i class="sw swr"></i>missing or under 50%</span><span><i class="sw swg"></i>not due, not joined, left or excused</span><span class="muted">Best attempt counts. ${short(R.classLow.Q4?R.classLow.Q4.item.title:'')} does not count in flags.</span></div><div class="card allwrap" tabindex="0" aria-label="All students table, scrolls">${allTable()}</div><p class="sm muted" style="margin-top:10px">– means there is no row in the data. Small words under a score: late (the penalty is already in the score), bonus (more than full points), ext. (extension). The practice set does not count toward the grade. Week ${D.current_week} is not over (grey, in italics). Students with the same name have different IDs and groups.</p></main>`)}
   else{const r=S[st.sel];$('#body').innerHTML=wrap(`<nav class="list" aria-label="Students">${listHtml()}</nav><main class="main" id="main">${st.page==='tasks'?mainTasks():r?(st.tab==='record'?mainRecord(r):mainFacts(r)):''}</main>`)}
   const d=$('#drawer');let opened=false,closed=false;if(st.mail){if(d.dataset.key!==st.mail.key){d.innerHTML=drawerHtml();d.dataset.key=st.mail.key;opened=true}}else{closed=!!d.dataset.key;d.innerHTML='';d.dataset.key=''}
   $('#app').inert=!!st.mail;
@@ -310,11 +310,11 @@ document.addEventListener('click',ev=>{
     st.toast={kind:'sent',label:e.sentLabel,stays,undo:{t:'sent',ids:e.ids,prevC,prevW,prevA,quiz:e.kind==='quiz'}};closeMail()}
 });
 // ---------- start ----------
-$('#sub').textContent=`· Data from ${new Date(D.as_of).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`;
+$('#sub').textContent=`· Data ${new Date(D.as_of).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`;
 $('#ttl').textContent=D.course.code+' '+D.course.title;
 // signed-in teacher, from course.json (like the profile at the top right in Moodle and Google Classroom). No account menu: not built.
 {const t=D.course.teacher;$('#me').innerHTML=`<span class="av meav" aria-hidden="true">${ini(t.name)}</span><span class="mename"><b>${esc(t.name)}</b><span>${esc(t.role.split(',')[0])}</span></span>`;$('#me').setAttribute('aria-label','Signed in as '+t.name)}
-$('#partial').textContent='Week '+D.current_week+' in progress';
+$('#partial').remove();
 st.sel=(inLevel('now')[0]||flagged[0]||{st:{}}).st.id;st.tab='sum';
 route();
 }

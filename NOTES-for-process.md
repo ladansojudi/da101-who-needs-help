@@ -223,3 +223,14 @@ Raw notes only. PROCESS.md is written in step 12.
   like the profile at the top right in Moodle and Google Classroom (Canvas puts "Account" in its left menu instead).
   From course.json (course.teacher). No account menu: not built. On a phone only the avatar shows, and the
   "Week 8 in progress" pill hides (the page title already says "Week 8 of 14").
+
+## Less text (19 Dec) — person: remove unneeded text, more minimal, faster to read
+- Top bar: "Week 8 in progress" pill and "Grey tabs: not built" removed (page title and plan pages say it). "Data from Wed 28 Oct, 10:00" -> "Data 28 Oct, 10:00".
+- Student header: "enrolled" date removed.
+- Suggested action reasons cut to one or two short sentences. "offer more time" is gone from the screen
+  (this also closes the open question about the grading policy).
+- Key number sub-lines shortened ("a week now · was 201"). Chart footnote removed (legend says "Week 8 not over").
+  "No other flag for this student" removed.
+- To do: intro line, "The students did their part... This app does not grade" and the "For your information" label removed; Quiz 4 text cut to 2 sentences.
+- All students legend: "Quiz 4 does not count in flags."
+- Kept on purpose: "We do not know why. The data shows what happened, not the reason." (core honesty rule) and every "not on the list" reason.
