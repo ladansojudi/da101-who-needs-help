@@ -4,6 +4,8 @@ A small web app for a take-home task. The teacher, Mila, has 15 minutes. She wan
 
 All data is made up (course DA101, week 8 of 14, snapshot Wed 28 Oct 2026, 10:00). No real students.
 
+**My role:** I led the work: **plan, rules, main design choices and checking the AI**. The AI wrote drafts and code. Details: PROCESS.md, "My role".
+
 ## How to run
 
 You need Node 20.19 or newer.

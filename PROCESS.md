@@ -2,6 +2,18 @@
 
 Short and honest. Some things were not written down, so some parts are missing. We say where.
 
+## My role
+
+The AI was my assistant. It wrote drafts and code. I led the work.
+
+- **I set the plan and the rules:** the order of the steps, easy English, honesty, and "ask me before the next step".
+- **I kept the work tied to the brief:** I asked "did we write it or did the brief give it?" and "is desk research enough?". After that we rewrote the problem and added more research.
+- **I approved the rules for the messy data,** each with a decision and a reason.
+- **I caught AI mistakes:** reasons that are not in the brief, an example screen with made-up names, and a whole page layout changed when I only asked about the chart.
+- **I made the main design choices:** the Apple-style look, the course menu as top tabs, the page names, and the last layout of the extra buttons.
+- **I chose what to remove or leave out:** the extra "To do" page in the side list, a progress bar, a note box for wrong flags, and the activity log.
+- **I ran review rounds with AI critics:** I pasted their answers and decided which advice to follow. They are not real users.
+
 ## Start
 
 The first prototype was made with Claude Code. Then we made a second version (V2). It reuses the data and the rules, and it has a new layout. Only a few notes of the first prototype are left. The original chat is not here, so we cannot check long prompts word for word.
@@ -50,7 +62,7 @@ These are the words of the person, as written in our notes. Some are short on pu
 - Made the three AI critics and pasted their answers.
 - Chose the design: Apple style, where the switch goes, which tabs stay.
 - Decided: no real teacher step (no teacher was available), the same box for all "Who needs help" students, and what goes beyond the brief.
-- Reviewed every file before we moved on.
+- Set the plan, the order of steps and the rules, and asked to approve each step before the next one started.
 - Edited canvas screens by hand.
 
 ## What AI did
