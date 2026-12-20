@@ -1,4 +1,4 @@
-# DA101 | Who needs help this week?
+# DA101 | Weekly review
 
 A small web app for a take-home task. The teacher, Mila, has 15 minutes. She wants to know who is falling behind, why, and what to do this week.
 
