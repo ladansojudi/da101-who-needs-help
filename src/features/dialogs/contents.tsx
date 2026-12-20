@@ -126,25 +126,6 @@ function grade(m: Model, k: string): Content {
   };
 }
 
-function history(m: Model): Content {
-  const done = Object.entries(m.state.done);
-  const graded = Object.keys(m.state.grades);
-  return {
-    title: 'History',
-    body: (
-      <>
-        <p>What you did in this demo, on this device.</p>
-        {done.map(([k, v]) => (
-          <ActButton act={'open:' + k} className="line" key={k}>{m.get(k).st.name}<span>{v}</span></ActButton>
-        ))}
-        {graded.map((k) => <p key={k}>{m.get(k).st.name} · Submission reviewed</p>)}
-        {m.state.quiz && <p>Quiz review sent to both TAs</p>}
-        {!done.length && !graded.length && !m.state.quiz && 'Nothing done yet. Emails and check-ins you do here show up in this list.'}
-      </>
-    ),
-  };
-}
-
 export function dialogContent(model: Model, dialog: DialogState): Content {
   switch (dialog.kind) {
     case 'record': return record(model, dialog.k);
@@ -152,7 +133,6 @@ export function dialogContent(model: Model, dialog: DialogState): Content {
     case 'quiz': return quizWindow(model);
     case 'grades': return gradingQueue(model);
     case 'grade': return grade(model, dialog.k);
-    case 'history': return history(model);
     case 'reset':
       return {
         title: 'Reset this demo?',

@@ -22,10 +22,10 @@ function highlight(item: ReviewItem, scroll: boolean) {
 }
 
 export function ReviewGuide({ onResearch }: { onResearch: () => void }) {
-  const { goTo } = useStore();
+  const { goTo, run } = useStore();
+  const [menu, setMenu] = useState(false);
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState(-1);
-  const [hidden, setHidden] = useState(false);
   const [openGroups, setOpenGroups] = useState<number[]>([]);
   const box = useRef<HTMLDivElement>(null);
 
@@ -67,17 +67,51 @@ export function ReviewGuide({ onResearch }: { onResearch: () => void }) {
     return () => document.removeEventListener('keydown', onKey);
   }, [open]);
 
+  const focusMenuButton = () => box.current?.querySelector<HTMLElement>('.rvb')?.focus();
+  /** Close the menu first, so focus returns to the button after the next window closes. */
+  const choose = (action: () => void) => {
+    setMenu(false);
+    focusMenuButton();
+    action();
+  };
+
+  // the case study menu closes with Escape or a click outside
+  useEffect(() => {
+    if (!menu) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+      setMenu(false);
+      focusMenuButton();
+    };
+    const onClick = (e: MouseEvent) => {
+      if (!box.current?.contains(e.target as Node)) setMenu(false);
+    };
+    document.addEventListener('keydown', onKey, true);
+    document.addEventListener('click', onClick);
+    return () => {
+      document.removeEventListener('keydown', onKey, true);
+      document.removeEventListener('click', onClick);
+    };
+  }, [menu]);
+
   const focusLater = (selector: string) => setTimeout(() => box.current?.querySelector<HTMLElement>(selector)?.focus(), 0);
 
   let content = null;
-  if (!hidden && !open)
+  if (!open)
     content = (
       <>
-        <button type="button" className="rvb" aria-expanded="false" onClick={() => { setOpen(true); focusLater('.rvi'); }}>Review guide</button>{' '}
-        <button type="button" className="rvb" onClick={onResearch}>Research</button>
+        {menu && (
+          <div className="rvmenu" id="case-menu">
+            <button type="button" onClick={() => choose(onResearch)}>Research</button>
+            <button type="button" onClick={() => { setMenu(false); setOpen(true); focusLater('.rvg'); }}>Review guide</button>
+            <button type="button" data-act="reset" onClick={() => choose(() => run('reset'))}>Reset demo</button>
+          </div>
+        )}
+        <button type="button" className="rvb" aria-expanded={menu} aria-controls="case-menu" onClick={() => setMenu(!menu)}>Case study</button>
       </>
     );
-  else if (!hidden) {
+  else {
     const item = all[current];
     content = (
       <section className="rvp" role="dialog" aria-label="Review guide">
@@ -136,7 +170,6 @@ export function ReviewGuide({ onResearch }: { onResearch: () => void }) {
         {!item && (
           <div className="rvf">
             Beyond the brief: this menu is our addition for review.{' '}
-            <button type="button" className="rvl" onClick={() => { setHidden(true); clearHighlight(); }}>Hide the guide</button> ·{' '}
             <button type="button" className="rvl" onClick={onResearch}>Open Research</button>
             <br />
             Not proved: the 15-minute goal and the last-term claim. The TA notes for Nour and Ivan are demo text, not data.

@@ -29,7 +29,11 @@ await click('tab:everyone');for(const [t,n] of [['missing',10],['low',3],['quiet
 await click('tab:everyone');await page.fill('#q7','Ana Jovanović');assert.equal(await page.locator('.t8 tbody tr').count(),2);await page.fill('#q7','');
 await page.selectOption('#g7','G2');assert.equal(await page.locator('.t8 tbody tr').count(),16);await page.selectOption('#g7','');
 for(const p of ['home','assignments','grades','people']){await click('page:'+p);await has('What we plan to put here')}
-await click('list');await click('history');await has('History');await click('close');await click('reset');await click('confirm');await click('tab:now');assert.equal(await rows(),4);
+await click('list');const caseStudy=page.getByRole('button',{name:'Case study'});assert.equal(await page.locator('[data-act="history"]').count(),0);
+await caseStudy.click();await page.keyboard.press('Escape');assert.equal(await page.locator('.rvmenu').count(),0);assert(await caseStudy.evaluate(e=>e===document.activeElement));
+await caseStudy.click();await page.getByRole('button',{name:'Research'}).click();await page.keyboard.press('Escape');assert(await caseStudy.evaluate(e=>e===document.activeElement));
+await caseStudy.click();await page.getByRole('button',{name:'Review guide'}).click();await has('Problems');await page.getByRole('button',{name:'Close the review guide'}).click();
+await caseStudy.click();await click('reset');await click('confirm');await click('tab:now');assert.equal(await rows(),4);
 for(const width of [1024,390]){await page.setViewportSize({width,height:768});await click('row:S010');assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await page.waitForTimeout(400);const b=await page.locator('#pan7').boundingBox();assert(b.x+b.width<=width+1);await closePanel()}
 assert.deepEqual(errors,[]);console.log('Browser checks passed');

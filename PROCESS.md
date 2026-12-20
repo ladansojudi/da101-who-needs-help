@@ -76,7 +76,7 @@ The app was first built in plain JavaScript and then rebuilt in Vite, React and 
 
 ## Clearer words
 
-The person did not understand "Act now" and "Activity log". We renamed them: the tabs are "Who needs help" and "All students", the labels are "Contact today" and "Keep an eye on", and the log is "History". We added one filter list for work and activity. No teacher has tested these words.
+The person did not understand "Act now" and "Activity log". We renamed them: the tabs are "Who needs help" and "All students", the labels are "Contact today" and "Keep an eye on". Later the activity log was removed, and "Reset demo" moved into one "Case study" menu. We added one filter list for work and activity. No teacher has tested these words.
 
 ## What we could not do
 

@@ -15,7 +15,7 @@ export interface Ui extends Filters {
 }
 export type DialogState =
   | { kind: 'record' | 'grade'; k: string }
-  | { kind: 'quiz' | 'grades' | 'history' | 'reset' }
+  | { kind: 'quiz' | 'grades' | 'reset' }
   | { kind: 'draft'; to: 'quiz' | 'student' | 'ta'; k: string };
 export interface Notice { message: string; canUndo: boolean }
 
@@ -181,7 +181,6 @@ export function useAppStore() {
       }
       case 'watch': save('Check-in scheduled · demo', (s) => { s.done[k] = 'Check in Mon, 2 Nov'; }); break;
       case 'reopen': save('Reopened', (s) => { delete s.done[k]; }); break;
-      case 'history': setDialog({ kind: 'history' }); break;
       case 'reset': setDialog({ kind: 'reset' }); break;
       case 'confirm': save('Demo reset', (s) => { s.done = {}; s.hide = {}; s.grades = {}; s.quiz = false; delete s.notes; }); break;
       case 'undo':

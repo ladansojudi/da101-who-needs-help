@@ -23,18 +23,20 @@ The app is built with Vite, React and TypeScript. It was first built in plain Ja
 - **Who needs help**: 4 students (Nour, Ivan, Daniel, Lea). Each has the same box: "Contact [name] today", a button "Email student" and a button "Email TA". The "why" line shows facts only.
 - **Keep an eye on**: 1 student (Milica).
 - **All students**: 32 in a table. Filters: status ("Contact today", "Keep an eye on", "No flag" 26, "Left" 1), "Missing work", "Low results", "Gone quiet", "Waiting for my grade", and group.
-- **History** (bottom of the page): what you did in this demo.
 - **Mark as wrong / Mark as right** for each signal, and **Undo**. The priority is calculated again.
 - **Quiz 4** is shown as a class problem (21 of 28 graded students under 50%). Not as a student problem.
 - **Bell**: 6 Assignment 2 submissions still to grade. These are Mila's task, not missed work.
 - Send is a **simulation**. No real message is sent. Choices are saved only in your browser. "Reset demo" clears them.
 
-## Two extra menus (our addition, not part of Mila's screen)
+## The "Case study" menu (our addition, not part of Mila's screen)
 
-Bottom right there are two buttons.
+Bottom right there is one button, **Case study**. It opens:
 
-- **Review guide**: 17 problems in 5 groups. Each one shows the solution, the reason, and what is from the brief or our assumption.
-- **Research**: the 7 research pages (brief, role-play, data audit, desk research, test of "falling behind", AI critics). Each problem has a mark: Solved, Partly solved or Not solved. This is our own check in code and data. Not a test with a teacher.
+- **Research**: the 7 research pages (brief, role-play, data audit, desk research, test of "falling behind", AI critics).
+- **Review guide**: 17 problems in 5 groups. Each one shows the solution, the reason, and what is from the brief or our assumption. Each problem has a mark: Solved, Partly solved or Not solved. This is our own check in code and data. Not a test with a teacher.
+- **Reset demo**: clears the simulated actions.
+
+Press Esc to close it.
 
 ## From the brief, and our assumption
 
