@@ -1,4 +1,4 @@
-// Fictional people, made with an image generator. Small copies, 112 px.
+// Fictional people, AI-generated with Codex. Small copies, 112 px.
 import p0 from '../assets/portraits/S001.jpg';
 import p1 from '../assets/portraits/S002.jpg';
 import p2 from '../assets/portraits/S003.jpg';

@@ -6,6 +6,8 @@ All data is made up (course DA101, week 8 of 14, snapshot Wed 28 Oct 2026, 10:00
 
 **My role:** I led the work: **plan, rules, main design choices and checking the AI**, with AI agents as reviewers (not user testing). The AI wrote drafts and code. Details: PROCESS.md, "My role".
 
+**Student and TA portraits are AI-generated with Codex. They are not real people.**
+
 ## How to run
 
 You need Node 20.19 or newer.

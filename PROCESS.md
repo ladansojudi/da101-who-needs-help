@@ -23,7 +23,7 @@ The first prototype was made with Claude Code. Then we made a second version (V2
 
 - **Claude** (chat and project threads): problem statement, research, rules, the app, the research pages, the Review guide, the log.
 - **Claude Code**: the first prototype and the local repo.
-- **Codex**: the V2 rebuild (HTML, CSS, JavaScript, tests).
+- **Codex**: the V2 rebuild (HTML, CSS, JavaScript, tests). Also the **student and TA portraits**: they are AI-generated, not real people.
 - **Claude Duet**: three AI critics (Mila, an interviewer, a design mentor). The person pasted their answers by hand.
 - **ChatGPT**: one more review on 20 Dec. Its text is not in our files.
 - **Vitest** for the 16 tests (the plain JavaScript version used `node --test`). **Playwright and Chrome** for browser checks in earlier rounds. **Headless Chrome** for screenshots.
