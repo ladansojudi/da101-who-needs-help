@@ -93,7 +93,7 @@ src/
   data/         course.json (unchanged), grading-policy.md, demo TA notes, portraits list
   styles/       app.css
 tests/          unit/ (rules), e2e/ (browser check)
-docs/           change notes
+scripts/        colour contrast check
 ```
 
 PROCESS.md: how we worked with AI.

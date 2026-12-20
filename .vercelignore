@@ -1,4 +1,4 @@
-# Only the files needed to build the app go to the website. Notes and docs stay in the private repo.
+# Only the files needed to build the app go to the website. Notes and docs stay in the repo only.
 /*
 !/index.html
 !/package.json

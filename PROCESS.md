@@ -24,14 +24,14 @@ The first prototype was made with Claude Code. Then we made a second version (V2
 - **Claude** (chat and project threads): problem statement, research, rules, the app, the research pages, the Review guide, the log.
 - **Claude Code**: the first prototype and the local repo.
 - **Codex**: the V2 rebuild (HTML, CSS, JavaScript, tests). Also the **student and TA portraits**: they are AI-generated, not real people.
-- **Claude Duet**: three AI critics (Mila, an interviewer, a design mentor). The person pasted their answers by hand.
+- **Claude Duet**: three AI critics (Mila, an interviewer, a design mentor). I pasted their answers by hand.
 - **ChatGPT**: one more review on 20 Dec. Its text is not in our files.
 - **Vitest** for the 16 tests (the plain JavaScript version used `node --test`). **Playwright and Chrome** for browser checks in earlier rounds. **Headless Chrome** for screenshots.
 - **Canvas pages** for flows and screens. Web pages for desk research.
 
 ## Key prompts
 
-These are the words of the person, as written in our notes. Some are short on purpose.
+These are my words, as written in our notes. Some are short on purpose.
 
 - "professional, not slop, mostly Apple colour palette and style"
 - "make it responsive"
@@ -43,20 +43,20 @@ These are the words of the person, as written in our notes. Some are short on pu
 
 ## Where AI was wrong, and how we saw it
 
-- **Invented reasons.** The first problem statement said students "drop out" for four reasons. The brief does not say this. The person asked "did we write it or did the brief give it?". We rewrote it with the brief only.
-- **A guess as a fact.** A sentence said Mila noticed "too late to help". The brief only says she noticed in week 13. The person did not understand the sentence.
-- **Too little research.** The first roadmap used mostly desk research. The person asked if it was enough. We added role-play, a data test and critics.
-- **Invented example screen.** The AI explained the product with made-up names. The person kept asking. We said it is not a decision.
+- **Invented reasons.** The first problem statement said students "drop out" for four reasons. The brief does not say this. I asked "did we write it or did the brief give it?". We rewrote it with the brief only.
+- **A guess as a fact.** A sentence said Mila noticed "too late to help". The brief only says she noticed in week 13. I did not understand the sentence.
+- **Too little research.** The first roadmap used mostly desk research. I asked if it was enough. We added role-play, a data test and critics.
+- **Invented example screen.** The AI explained the product with made-up names. I kept asking. We said it is not a decision.
 - **Wrong number.** The class median was 152 in one file and 155 in code. The final value in the app is 157 (weeks 1 to 7, active students). The flags did not change.
 - **Quiz 4 numbers.** One draft counted attempts, not students, and one said 4 students had no grade. The right number is 3 of 31. A critic and a script found it.
 - **A fact not in the data.** "Petar sees Daniel in the lab every week." The data has lab times, not attendance. A fact check found it.
 - **Contrast.** The first Apple colours had 11 contrast failures. The screenshots looked fine. A script found them.
 - **Raw placeholders.** One build showed text like "{b}" on a page. We saw it by reading the code. On 20 Dec we found "{b}" and "{x}" again in the research text and removed them.
 - **Review guide mistakes.** It said "10 days" (the right number is 9) and "exam" (the rule is exam or project). One highlight looked for the wrong words and found nothing. Found in a check of code and data on 20 Dec.
-- **Overwritten work.** An AI update replaced screen files the person had edited by hand on the canvas. We could not bring the edits back.
-- **Too much change.** The AI changed a whole page layout when the person only asked about the chart. We undid it.
+- **Overwritten work.** An AI update replaced screen files I had edited by hand on the canvas. We could not bring the edits back.
+- **Too much change.** The AI changed a whole page layout when I only asked about the chart. We undid it.
 
-## What the person did by hand
+## What I did by hand
 
 - Set the rules: easy English, honesty, save tokens, version names, ask the format first.
 - Asked the questions that found the first mistakes.
@@ -89,7 +89,7 @@ The app was first built in plain JavaScript and then rebuilt in Vite, React and 
 
 ## Clearer words
 
-The person did not understand "Act now" and "Activity log". We renamed them: the tabs are "Who needs help" and "All students", the labels are "Contact today" and "Keep an eye on". Later the activity log was removed, and "Reset demo" moved next to the "Review guide" and "Research" buttons. We tried one "Case study" menu first; it was not clear that it was a guide, so we went back. We added one filter list for work and activity. No teacher has tested these words.
+I did not understand "Act now" and "Activity log". We renamed them: the tabs are "Who needs help" and "All students", the labels are "Contact today" and "Keep an eye on". Later the activity log was removed, and "Reset demo" moved next to the "Review guide" and "Research" buttons. We tried one "Case study" menu first; it was not clear that it was a guide, so we went back. We added one filter list for work and activity. No teacher has tested these words.
 
 ## What we could not do
 
