@@ -5,3 +5,4 @@ DA101-v2-backup-*/
 .env.*
 node_modules/
 preview.png
+dist/
