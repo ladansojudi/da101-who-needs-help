@@ -1,320 +1,362 @@
-const $=s=>document.querySelector(s);
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-fetch('course.json').then(r=>r.json()).then(start).catch(e=>{$('#body').innerHTML='<main class="main" id="main"><h1 class="h1">Could not load the course data</h1><p class="muted">The file course.json did not load ('+esc(e.message)+'). Check that it is in the same folder as this page, then reload the page.</p></main>'});
-function start(D){
-const R=analyse(D),S=Object.fromEntries(R.rows.map(r=>[r.st.id,r])),G=Object.fromEntries(D.course.groups.map(g=>[g.id,g]));
-const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];const fmt=s=>{const d=new Date(s);return d.getDate()+' '+MON[d.getMonth()]};
-const first=n=>n.split(' ')[0];
-const join=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
-const half=Math.round(R.classMedian*LIMIT);
-const LAB={handin:'Not handing in',quiet:'Gone quiet',low:'Low results',lowact:'Always low online'};
-const st={view:'help',sel:null,tab:'sum',wrong:{},contact:{},wrote:{},asked:{},quizSent:false,mail:null,toast:null,allBy:'flag'};
-// ---------- helpers on the data ----------
-const live=r=>r.facts.filter(f=>!st.wrong[r.st.id+f.type]);
-const level=r=>levelOf(r,live(r).length); // rules are in logic.js
-const cmp=(a,b)=>compareUrgency(urgencyOf(a,live(a)),urgencyOf(b,live(b)));
-const flagged=R.rows.filter(r=>r.facts.length).sort(cmp);
-const inLevel=l=>flagged.filter(r=>level(r)===l);
-const nowByGroup=g=>inLevel('now').filter(r=>r.st.group_id===g);
-const watchByGroup=g=>inLevel('watch').filter(r=>r.st.group_id===g);
-const groupMail=g=>{const n=nowByGroup(g),w=watchByGroup(g),e=draftTA(g,n,w);e.gid=g;e.base={now:n.map(r=>r.st.id),watch:w.map(r=>r.st.id)};e.out=[];return e};
-// Canvas "Message Students Who" pattern: the rules pick the students, Mila sees them and can take one out before she sends
-function retaMail(out){const e=st.mail.e,keep=i=>!out.includes(i),n=e.base.now.filter(keep).map(i=>S[i]),w=e.base.watch.filter(keep).map(i=>S[i]);
-  const x=draftTA(e.gid,n,w);Object.assign(x,{gid:e.gid,base:e.base,out});st.mail.e=x}
-const titleOf=i=>short(i.title), lc=t=>/^midterm/i.test(t)?'the midterm exam':t;
-const itemList=its=>join(its.map(i=>lc(titleOf(i))));
-const taFirst=r=>first(G[r.st.group_id].ta);
-const pct=p=>Math.round(p*100)+'%';
-const strongest=r=>live(r)[0];
-function sug(r){ // suggested action (our assumption, see D44, D61)
-  const L=live(r),f=L[0],nm=first(r.st.name),ta=taFirst(r),g=G[r.st.group_id];
-  if(!f)return null;
-  const other=[];
-  if(f.type==='handin'){
-    const q=L.find(x=>x.type==='quiet'&&x.zero),lo=L.find(x=>x.type==='low'),la=L.find(x=>x.type==='lowact');
-    const n=f.items.length;
-    return {short:'write to '+nm,title:`Write to ${nm} this week.`,
-      why:`${n} item${n>1?'s are':' is'} not handed in. This is the most urgent flag.`,
-      main:{k:'student',label:'Email '+nm},alt:{k:'ta',label:`Email ${ta} (TA)`},
-      other:q?`Ask ${ta} to see ${nm} in the lab (${g.lab}).`:lo?`Invite ${nm} to your office hours (for low results).`:la?`Invite ${nm} to your office hours (for low online time).`:''};
-  }
-  if(f.type==='quiet'){
-    const lo=L.find(x=>x.type==='low');
-    return {short:`ask ${ta} to check in`,title:`Ask ${ta} (TA) to check in with ${nm} in the lab.`,
-      why:(L.length===1?'Online time dropped. Only one flag, so a light check is enough. ':'Online time dropped. This is the most urgent flag. ')+`${ta} runs ${nm}'s lab (${g.lab}).`,
-      main:{k:'ta',label:`Email ${ta} (TA)`},alt:{k:'student',label:'Email '+nm},
-      other:lo?`Invite ${nm} to office hours (for the low ${lo.mid?'midterm':'quiz results'}).`:''};
-  }
-  return {short:'invite to office hours',title:`Invite ${nm} to your office hours.`,why:`"${LAB[f.type]}" is the most urgent flag.`,
-    main:{k:'student',label:'Email '+nm},alt:{k:'ta',label:`Email ${ta} (TA)`},other:''};
+const $=s=>document.querySelector(s), modal=$('dialog');
+const paths={
+ book:'M3 4q5-1 9 2 4-3 9-2v15q-5-1-9 2-4-3-9-2zM12 6v15',
+ users:'M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M12 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M16 4a3.5 3.5 0 0 1 0 7M17 14q5 1 5 7',
+ arrow:'M9 6l6 6-6 6',right:'M4 12h16m-6-6 6 6-6 6',
+ mail:'M3 5h18v14H3zM3 6l9 7 9-7',
+ quiz:'M4 20V9m6 11V4m6 16v-7m5 7H2',
+ grade:'M8 5H4v16h16V5h-4M8 3h8v4H8zM8 14l3 3 5-6',
+ time:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2',
+ info:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 11v5m0-9v.5',
+ close:'M6 6l12 12M18 6 6 18', check:'M4 12l5 5L20 6',
+ send:'M21 3 9 15m12-12-7 18-5-6-6-5z',
+ calendar:'M3 5h18v16H3zM3 10h18M8 3v4m8-4v4',
+ target:'M14 3a9 9 0 1 0 7 8M12 8a4 4 0 1 0 4 4M12 12l8-8M17 4h3v3',
+ edit:'M4 16 16 4l4 4L8 20H4zM14 6l4 4'
+};
+const icon=k=>'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>';
+const btn=(a,t,c='')=>`<button type="button" class="${c}" data-act="${a}">${t}</button>`;
+const date=s=>new Date(s.slice(0,10)+'T00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+const pct=p=>Math.round(100*p)+'%';
+const initials=n=>n.split(' ').slice(0,2).map(x=>x[0]).join('');
+const id=r=>r.st.id, first=r=>r.st.name.split(' ')[0];
+const labels={handin:'Missed deadlines',quiet:'Activity drop',low:'Low results',lowact:'Consistently low activity'};
+let D,A,selected,storageKey,state,backup;
+const live=r=>r.facts.filter(f=>!state.hide[id(r)+f.type]);
+const risk=r=>priority(live(r)),group=r=>D.course.groups.find(g=>g.id===r.st.group_id);
+const action=r=>plan(r,live(r),group(r),D.as_of);
+const get=k=>A.rows.find(r=>id(r)===k);
+const av=r=>`<span class="avatar tone${Number(id(r).slice(1))%5}">${initials(r.st.name)}</span>`;
+const queue=()=>A.rows.filter(r=>risk(r)!=='Clear').sort((a,b)=>['Urgent','High','Watch'].indexOf(risk(a))-['Urgent','High','Watch'].indexOf(risk(b))||b.missing.length-a.missing.length);
+const pending=()=>A.rows.filter(r=>r.toGrade.length);
+function reason(r){
+ const facts=live(r),h=facts.find(f=>f.type==='handin'),l=facts.find(f=>f.type==='low');
+ return [h?.items.some(i=>i.category==='exam')?'Missed midterm':h?h.items.length+' missed deadlines':l?.mid?'Midterm '+pct(l.mid.p):'',facts.some(f=>f.zero)?'2 weeks offline':l?.mid&&h? 'Midterm '+pct(l.mid.p):facts.some(f=>f.type==='quiet')?'Activity down '+pct(1-r.avgLate/r.avgEarly):l&&!l.mid?'Low quiz scores':facts.some(f=>f.type==='lowact')?'Low activity':''].filter(Boolean).join(' · ');
 }
-const contacted=r=>!!st.contact[r.st.id];
-const isDone=r=>contacted(r)||(!!st.asked[r.st.id]&&(sug(r)||{main:{}}).main.k==='ta'); // D134: TA email closes the task only when the suggested action is the TA
-const notContacted=()=>inLevel('now').filter(r=>!isDone(r));
-// ---------- charts ----------
-function chart(r){ // bar chart: this student's minutes per week, with the class median and the "half" limit
-  const a=r.act,W=D.current_week,vals=Object.values(a),med=R.classMedian,lim=med*LIMIT,mx=Math.max(...vals,med*1.2,10),h=120,top=18,VW=720,step=(VW-20)/W,bw=Math.min(52,step*.62);
-  const y=v=>top+h-(v/mx)*h;
-  let s=`<div class="chart"><div class="chd"><div class="cht">Minutes online per week</div><div class="clg"><span><i class="lgb"></i>${esc(first(r.st.name))}</span><span><i class="lgm"></i>Class median ${med}</span><span><i class="lgl"></i>Half of median ${half}</span><span><i class="lgw"></i>Week ${W} not over</span></div></div>`;
-  s+=`<svg viewBox="0 0 ${VW} ${top+h+24}" width="100%" style="display:block;font:11px -apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',system-ui,sans-serif" role="img" aria-label="${esc(chartText(r))}">`;
-  s+=`<line x1="0" x2="${VW}" y1="${top+h}" y2="${top+h}" stroke="#e5e5ea"/>`;
-  for(let w=1;w<=W;w++){const v=a[w],x=10+(w-1)*step+(step-bw)/2;
-    if(v!==undefined){s+=`<rect x="${x}" y="${y(v)}" width="${bw}" height="${Math.max(top+h-y(v),v?2:0)}" rx="4" fill="${w===W?'#8e8e93':'#0066cc'}"/><text x="${x+bw/2}" y="${y(v)-5}" text-anchor="middle" fill="#424245" font-weight="600">${v}</text>`}
-    else s+=`<text x="${x+bw/2}" y="${top+h-5}" text-anchor="middle" fill="#636366">–</text>`;
-    s+=`<text x="${x+bw/2}" y="${top+h+16}" text-anchor="middle" fill="#636366">Week ${w}</text>`}
-  s+=`<line x1="0" x2="${VW}" y1="${y(med)}" y2="${y(med)}" stroke="#8e8e93" stroke-width="1.5"/><line x1="0" x2="${VW}" y1="${y(lim)}" y2="${y(lim)}" stroke="#d70015" stroke-width="1.5" stroke-dasharray="5 4"/>`;
-  return s+`</svg></div>`}
-function chartText(r){const W=D.current_week,a=r.act,p=[];for(let w=1;w<=W;w++)p.push(`week ${w}${w===W?' (not over)':''}: ${a[w]===undefined?'no data':a[w]+' minutes'}`);return 'Minutes online per week. '+p.join(', ')+`. Class median ${R.classMedian} minutes. Half of the class median is ${half} minutes.`}
-// ---------- cell text for tables ----------
-function cell(r,it){const s=r.st,rows=r.byItem[it.id]||[],g=rows.filter(x=>x.status==='graded'&&x.score!=null);
-  if(g.length){const b=g.reduce((m,x)=>x.score>m.score?x:m),p=b.score/it.max_points;
-    const notes=[b.late_days>0?`late ${b.late_days} d (penalty already in the score)`:'',b.score>it.max_points?'bonus points':'',b.extension_until?'extension to '+fmt(b.extension_until):''].filter(Boolean);
-    const nn=[b.late_days>0?'late':'',b.score>it.max_points?'bonus':'',b.extension_until?'ext.':''].filter(Boolean).join(', ');
-    return {t:Math.round(p*100)+'%',note:nn,red:p<LIMIT,tip:`${it.title}: best attempt ${b.score}/${it.max_points}${notes.length?' · '+notes.join(', '):''}`}}
-  const o=rows[0];
-  if(o&&o.status==='excused')return {t:'excused',grey:1,tip:'Excused. Not counted as missing.'};
-  if(o&&o.status==='submitted')return it.due_at<D.as_of?{t:'to grade',amber:1,tip:'Handed in. Waiting for you to grade it.'}:{t:'early',grey:1,tip:'Handed in early. Not due yet.'};
-  if(o&&o.status==='missing'){if(s.status!=='active'&&it.due_at>s.status_changed_on)return {t:'left',grey:1,tip:'Left the course on '+fmt(s.status_changed_on)+'. Not counted.'};
-    return {t:'missing',red:1,tip:'Nothing handed in. Due '+fmt(it.due_at)+'.'}}
-  if(it.due_at>D.as_of)return {t:'not due',grey:1,tip:'Not due yet. Never called missing.'};
-  if(s.enrolled_on>it.due_at.slice(0,10))return {t:'not joined',grey:1,tip:'Joined '+fmt(s.enrolled_on)+', after the deadline. Not counted.'};
-  return {t:'–',grey:1,tip:'No row in the data for this item.'}}
-// ---------- e-mail drafts (text is our assumption; nothing is sent) ----------
-function factLine(r){const p=[];const L=r.facts;
-  const q=L.find(f=>f.type==='quiet'),h=L.find(f=>f.type==='handin'),lo=L.find(f=>f.type==='low'&&f.mid);
-  if(q&&q.zero)p.push('0 minutes online in weeks '+(R.full-1)+' and '+R.full+'.');
-  if(h)p.push(`${join(h.items.map(i=>lc(titleOf(i))).map((x,i)=>i===0?x[0].toUpperCase()+x.slice(1):x))} ${h.items.length>1?'are':'is'} not handed in.`);
-  if(q&&!q.zero)p.push(`online time went down, from about ${r.avgEarly} to ${r.avgLate} minutes a week.`);
-  if(lo)p.push(`Midterm exam ${pct(lo.mid.p)}.`);
-  return p.join(' ').replace(/^./,c=>c.toUpperCase())}
-function draftStudent(r){const nm=first(r.st.name),g=G[r.st.group_id],h=live(r).find(f=>f.type==='handin'),q=live(r).find(f=>f.type==='quiet'),lo=live(r).find(f=>f.type==='low'&&f.mid);
-  const a=[];
-  if(h)a.push(`${join(h.items.map(i=>lc(titleOf(i))))} ${h.items.length>1?'are':'is'} not handed in`);
-  if(q&&q.zero)a.push(`you have not been online for two weeks`);
-  if(q&&!q.zero)a.push(`you have been online less in the last weeks (about ${r.avgLate} minutes a week, before about ${r.avgEarly})`);
-  if(lo)a.push(`your midterm exam result was ${pct(lo.mid.p)}`);
-  const body=`Hi ${nm},\n\nI see that ${join(a)}. I hope you are OK.\n\nIf there is a reason, I can give you an extension. Can you reply this week? You can also talk to ${taFirst(r)}, your TA, in the lab on ${g.lab.replace(' ',' at ')}.\n\nBest,\nMila`.replace('Tuesdays at','Tuesday at').replace('Thursdays at','Thursday at');
-  return {title:'Email to '+nm,to:`${r.st.name} (${r.st.id})`,subject:'DA101: checking in',body,ids:[r.st.id],kind:'student',sentLabel:'Email to '+nm}}
-function draftTA(gid,rows,watch){watch=watch||[];const g=G[gid],ta=first(g.ta),n=rows.length,day=g.lab.replace(/s (\d)/,' ($1').replace(/(\d\d:\d\d)$/,'$1)');
-  const self=[...rows,...watch].filter(r=>st.wrote[r.st.id]).map(r=>first(r.st.name));
-  const who=n===1?first(rows[0].st.name):n>1?'these '+n+' students':'';
-  const ask=n===1?`Please ask ${first(rows[0].st.name)} how things are going`:n>1?'Please ask them how things are going':'';
-  const wl=watch.length?`To watch (one flag, less urgent):\n${watch.map(r=>`- ${r.st.name}: ${factLine(r)}`).join('\n')}\n\n`:'';
-  const body=n?`Hi ${ta},\n\nCan you check in with ${who} from ${g.name} in the lab on ${day}?\n\n${rows.map(r=>`- ${r.st.name}: ${factLine(r)}`).join('\n')}\n\n${wl}${self.length?`I have already written to ${join(self)}. `:''}We do not know the reasons. ${ask}, and tell me what you hear.\n\nThanks,\nMila`
-    :`Hi ${ta},\n\nCan you keep an eye on ${watch.length>1?'these students':first(watch[0].st.name)} from ${g.name} in the lab on ${day}?\n\n${watch.map(r=>`- ${r.st.name}: ${factLine(r)}`).join('\n')}\n\n${self.length?`I have already written to ${join(self)}. `:''}We do not know the reasons. Tell me what you hear.\n\nThanks,\nMila`;
-  const names=rows.map(r=>first(r.st.name)),about=n>1?n+' students':n?names[0]:watch.map(r=>first(r.st.name)).join(' and ');
-  return {title:`Email to ${ta} (TA) about ${about}${n&&watch.length?` (+${watch.length} to watch)`:''}`,to:`${g.ta} (TA, ${g.name})`,subject:`DA101: please check in with ${n>1?n+' students':n?names[0]:about} in ${g.name}`,body,ids:[...rows,...watch].map(r=>r.st.id),kind:'ta',ta,sentLabel:`Email to ${ta} (TA)`}}
-function draftQuiz(){const c=R.classLow.Q4,q=c.item;
-  return {title:`Email to both TAs about ${short(q.title)}`,to:D.course.groups.map(g=>g.ta).join(' and ')+' (TAs)',subject:`DA101: ${short(q.title)} results`,
-  body:`Hi ${D.course.groups.map(g=>first(g.ta)).join(' and ')},\n\n${c.low} of ${c.took} students who took ${short(q.title)} (${q.title.split(' - ')[1]}) scored below 50% (best attempt). This looks like a problem with the quiz or the topic, not with the students.\n\nCan we look at ${short(q.title)} together this week? For example: were the questions clear, and was the topic covered in the labs before the quiz?\n\nThanks,\nMila`,
-  ids:[],kind:'quiz',sentLabel:`Email to both TAs about ${short(q.title)}`}}
-// ---------- views ----------
-function phrasesAll(r){return phrases(r,r.facts)}
-function phrases(r,list){const P=[];for(const f of (list||live(r))){
-  if(f.type==='handin'){const ex=f.items.find(x=>x.category==='exam');P.push({short:ex?`Missed the midterm${f.items.length>1?' + '+(f.items.length-1)+' more':''}`:`${f.items.length} item${f.items.length>1?'s':''} not handed in`,
-    long:ex?`Missed the midterm exam.${f.items.length>1?' '+(f.items.length-1)+' more item'+(f.items.length>2?'s are':' is')+' not handed in.':''}`:`${f.items.length} item${f.items.length>1?'s are':' is'} not handed in.`})}
-  if(f.type==='quiet')P.push(f.zero?{short:'0 min online, 2 weeks',long:`0 minutes online in weeks ${R.full-1} and ${R.full}.`}:{short:`Online ${r.avgEarly} → ${r.avgLate} min a week`,long:`Online time fell from about ${r.avgEarly} to ${r.avgLate} minutes a week.`});
-  if(f.type==='low')P.push(f.mid?{short:'Midterm '+pct(f.mid.p),long:`Midterm exam ${pct(f.mid.p)} (pass mark 50%).`}:{short:f.quizzes.length+' quizzes under 50%',long:f.quizzes.length+' quizzes under 50%.'});
-  if(f.type==='lowact')P.push({short:'Low online since week 1',long:`Low online time every week since the start (about ${r.avgAll} minutes a week).`});}
-  return P}
-const ini=n=>n.split(' ').map(x=>x[0]).slice(0,2).join('');
-function listCard(r){const nm=r.st.name,lv=level(r),P=phrases(r),sel=st.sel===r.st.id&&st.view==='help'&&st.page!=='tasks';
-  const dot=lv==='now'?'#d70015':lv==='watch'?'#c93400':'#8e8e93';
-  const right=contacted(r)?'<span class="ok">✓ Contacted</span>':st.asked[r.st.id]?(isDone(r)?`<span class="ok">✓ ${esc(st.asked[r.st.id])} asked</span>`:`<span class="sm muted" style="white-space:nowrap">${esc(st.asked[r.st.id])} asked</span>`):'';
-  const L=live(r),PA=phrasesAll(r),badges=r.facts.map((f,i)=>{const w=st.wrong[r.st.id+f.type];return `<span class="chip sm2 ${w?'x':f===L[0]&&lv==='now'?'red':'amb'}">${esc(PA[i].short)}</span>`}).join('');
-  const tip=r.facts.map((f,i)=>`${LAB[f.type]}: ${PA[i].long}${st.wrong[r.st.id+f.type]?' (marked wrong)':''}`).join(' ');
-  const line=P.length?P.slice(0,2).map(p=>p.short).join(' · '):'All flags marked wrong';
-  return `<a href="#${r.st.id.toLowerCase()}" class="item ${sel?'sel':''} ${contacted(r)?'done':''}" data-open="${r.st.id}"${sel?' aria-current="page"':''}><div class="av" aria-hidden="true">${ini(nm)}</div><div style="flex:1;min-width:0"><div class="it1"><b>${esc(nm)}</b>${right}</div><div class="sm muted one" style="margin-top:2px" aria-hidden="true">${esc(line)}</div><span class="sr">${esc(tip)}</span>${r.toGrade.length?`<div class="tag">${titleOf(r.toGrade[0])} waits for your grading</div>`:''}</div><div class="tipbox" aria-hidden="true">${r.facts.map((f,i)=>`<div><b>${LAB[f.type]}:</b> ${esc(PA[i].long)}${st.wrong[r.st.id+f.type]?' (marked wrong)':''}</div>`).join('')}</div></a>`}
-function notOnList(){
-  const wd=R.rows.filter(r=>r.withdrawn).map(r=>r.st),lj=D.students.filter(s=>s.enrolled_on>D.course.term_start&&s.status==='active');
-  const ex=D.submissions.filter(s=>s.status==='excused'),wait=D.submissions.filter(s=>s.status==='submitted'&&R.items[s.item_id].due_at<D.as_of),early=D.submissions.filter(s=>s.status==='submitted'&&R.items[s.item_id].due_at>=D.as_of);
-  const li=[...wd.map(s=>`<b>${esc(s.name)}</b> (${s.id}) left the course on ${fmt(s.status_changed_on)}. Work due after that is not counted.`),
-   ...lj.map(s=>`<b>${esc(s.name)}</b> (${s.id}) joined on ${fmt(s.enrolled_on)}. Work due before that is not counted.`),
-   ...ex.map(s=>`<b>${esc(D.students.find(x=>x.id===s.student_id).name)}</b> (${s.student_id}): ${lc(titleOf(R.items[s.item_id]))} is excused. It is not counted as missing.`),
-   `${wait.length} submissions are past the deadline and wait for you to grade them. That is not the students' problem.`,
-   `${early.length} submissions came early, for work that is not due yet.`,
-   `One missing quiz alone is not flagged, because the lowest quiz is dropped (grading policy).`,
-   ...inLevel('none').map(r=>`<b>${esc(r.st.name)}</b> (${r.st.id}): you marked every flag as wrong.`)];
-  return {n:li.length,html:li.map(x=>`<li>${x}</li>`).join('')}}
-function taskData(){const c=R.classLow.Q4;
-  const gr={};D.submissions.filter(s=>s.status==='submitted'&&R.items[s.item_id].due_at<D.as_of).forEach(s=>{(gr[s.item_id]=gr[s.item_id]||[]).push(s.student_id)});
-  return {c,gr,n:Object.keys(gr).length+(c?1:0)}}
-function listHtml(){
-  const now=inLevel('now'),wa=inLevel('watch'),no=inLevel('none'),T=taskData(),done=now.length-notContacted().length;let h='';
-  
-  h+=`<div class="sec"><h2 class="sech">Needs help now <button type="button" class="info" data-tip="Order: no time online for 2 weeks first, then more flags." aria-label="How the list is ordered: no time online for 2 weeks first, then more flags.">i</button></h2><span class="cnt">${done} of ${now.length} done</span></div>`;
-  for(const g of D.course.groups){const rs=nowByGroup(g.id);if(!rs.length)continue;
-    h+=`<div class="cap"><span>${g.name} · TA ${g.ta}</span>${(()=>{const w=watchByGroup(g.id),names=[...rs,...w].map(x=>first(x.st.name)),txt=`Email ${first(g.ta)} about ${names.length>1?names.slice(0,-1).join(', ')+' and '+names.slice(-1):names[0]}`;return `<button type="button" class="tabtn" data-do="gmail" data-g="${g.id}" aria-label="${esc(txt)}" title="${esc(txt)}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Email ${esc(first(g.ta))}<span class="tabn">${names.length}</span></button>`})()}</div>${rs.map(listCard).join('')}`}
-  if(!now.length)h+=`<div class="sm muted" style="padding:6px 20px">No student needs help now.</div>`;
-  h+=`<div class="sec"><h2 class="sech">To watch</h2><span class="n">${wa.length}</span></div>${wa.map(listCard).join('')||'<div class="sm muted" style="padding:2px 20px 6px">No student to watch.</div>'}`;
-  if(no.length)h+=`<div class="sec"><h2 class="sech">All flags marked wrong</h2><span class="n">${no.length}</span></div>${no.map(listCard).join('')}`;
-  h+=`<div class="rail-f"><a href="#all" data-go="all" class="allb">See all ${R.rows.length} students <span aria-hidden="true">›</span></a><a href="#tasks" data-go="tasks">Who is not on the list, and why (${notOnList().n})</a></div>`;
-  return h}
-function mainTasks(){const T=taskData(),c=T.c,nl=notOnList();let h=`<h1 class="h1" style="margin-bottom:16px">To do</h1>`;
-  for(const [id,ids] of Object.entries(T.gr)){const it=R.items[id],days=Math.round((new Date(D.as_of.slice(0,10))-new Date(it.due_at.slice(0,10)))/864e5);
-    h+=`<div class="card pad"><div class="kicker" style="color:#b35300">Your grading</div><h2 class="h2">Grade ${titleOf(it)} (${ids.length} need grading)</h2><div class="muted">Due ${fmt(it.due_at)}, ${days} days ago. Grade them in your gradebook.</div><div class="chips" style="margin-top:10px">${ids.map(i=>`<span class="chip">${esc(S[i].st.name)}</span>`).join('')}</div></div>`}
-  if(c){const q=short(c.item.title);h+=`<div class="card pad act"><div class="kicker">Suggested action</div><div class="hd" style="align-items:flex-end;flex-wrap:wrap"><div><h2 class="h2">Check ${q} with the TAs</h2><div class="muted">${c.low} of ${c.took} students scored under 50%. Low ${q} scores do not count in flags. A missing ${q} still does.</div></div>${st.quizSent?'<span class="ok">✓ Email sent</span>':'<button type="button" class="btn pri" data-do="quizmail">Email both TAs</button>'}</div><div class="sm muted" style="margin-top:10px">${c.none.length} of ${c.active} students have no graded ${q}: ${c.none.map(s=>s.name).join(', ')}.</div></div>`}
-  h+=`<div class="card pad"><h2 class="h2">Who is not on the list, and why</h2><ul class="muted" style="margin:6px 0 0;padding-left:18px">${nl.html}</ul></div>`;
-  if(!Object.keys(T.gr).length&&!c)h+=`<div class="card pad"><div class="muted">Nothing to do for the course this week.</div></div>`;
-  return h}
-function keyFacts(r){ // three numbers from course.json, same for every student, so pages can be compared
-  const online=r.avgLate!==undefined?{v:r.avgLate+' min',s:`a week now · was ${r.avgEarly}`}:{v:(r.avgAll??'–')+' min',s:'a week on average'};
-  const missedMid=r.missing.some(i=>i.category==='exam');
-  const mid=r.mid?{v:pct(r.mid.p),s:'pass mark 50%'}:missedMid?{v:'Missed',s:'no exam handed in'}:{v:'–',s:'no grade'};
-  const n=r.missing.length;
-  const tile=(l,x)=>`<div><div class="l">${l}</div><div class="v">${x.v}</div><div class="s">${x.s}</div></div>`;
-  return `<div class="kf">${tile('Online time',online)}${tile('Not handed in',{v:n,s:n?r.missing.slice(0,2).map(i=>titleOf(i)).join(', ')+(n>2?' + '+(n-2)+' more':''):'nothing missing'})}${tile('Midterm',mid)}</div>`}
-function mainFacts(r){const s=r.st,g=G[s.group_id],L=live(r),f=L[0],A=sug(r),nm=first(s.name);
-  const P=phrases(r),lv=level(r);
-  const summary=`<div class="sect" style="border-top:0;padding-top:0">${P.length?P.map(p=>esc(p.long)).join(' '):'You marked every flag as wrong.'}</div>`;
-  const stats=keyFacts(r);
-  let act='';
-  if(!A)act=`<div class="card" style="margin-top:16px;padding:18px 20px"><div class="kicker">Suggested action</div><h2 class="h2">No action needed.</h2><div class="muted sm">You marked every flag for ${nm} as wrong, so ${nm} is off the list.</div></div>`;
-  else act=`<div class="card pad act"><div class="kicker">Suggested action</div><div><div><h2 class="h2">${esc(A.title)}</h2><div class="muted sm" style="max-width:520px;margin-top:2px">${esc(A.why)}</div></div><div class="actbtns"><button type="button" class="btn pri" data-do="draft" data-k="${A.main.k}">${esc(A.main.label)}</button><button type="button" class="btn" data-do="draft" data-k="${A.alt.k}">${esc(A.alt.label)}</button></div></div>${A.other?`<div class="sm muted" style="margin-top:10px"><b style="font-weight:500;color:#424245">Or:</b> ${esc(A.other)}</div>`:''}${contacted(r)?`<div class="sm" style="margin-top:10px;color:#1e7a34;font-weight:500">✓ Contacted: you wrote to ${esc(nm)}.</div>`:''}${st.asked[s.id]?`<div class="sm muted" style="margin-top:6px">You asked ${esc(st.asked[s.id])} (TA) to check in. ${isDone(r)?'This was the suggested action, so this task is done.':`This does not count as contacting ${esc(nm)}.`}</div>`:''}</div>`;
-  const sects=r.facts.map(fl=>{const w=st.wrong[s.id+fl.type];let b='';
-    if(fl.type==='handin')b=`<div class="dl">${fl.items.map(i=>`<div><span>${titleOf(i)}</span><span class="muted">due ${fmt(i.due_at)}</span></div>`).join('')}</div>`;
-    if(fl.type==='quiet')b=`<div class="dl"><div><span>Weeks 1 to 4</span><span>about ${r.avgEarly} min a week</span></div><div><span>Weeks ${R.full-2} to ${R.full}</span><span>about ${r.avgLate} min a week</span></div>${fl.zero?`<div><span>Weeks ${R.full-1} and ${R.full}</span><span class="rd">0 min</span></div>`:''}</div>${chart(r)}`;
-    if(fl.type==='low')b=`<div class="dl">${fl.mid?`<div><span>Midterm exam</span><span><span class="rd">${pct(fl.mid.p)}</span> <span class="muted">· pass mark 50%</span></span></div>`:''}${fl.quizzes.map(q=>`<div><span>${short(q.item.title)}</span><span class="rd">${pct(q.p)}</span></div>`).join('')}</div>${fl.quizzes.length?'<div class="sm muted" style="margin-top:6px">Quiz scores are the best attempt.</div>':''}`;
-    if(fl.type==='lowact')b=`<div class="dl"><div><span>Weeks 1 to ${R.full}</span><span>about ${r.avgAll} min a week</span></div><div><span>Half the class median</span><span>${half} min a week</span></div></div><div class="sm muted" style="margin-top:6px">Low in every full week, so this is not a new drop.</div>${r.facts.some(x=>x.type==='quiet')?'':chart(r)}`;
-    const dot=fl===L[0]&&level(r)==='now'?'#d70015':'#c93400';
-    return `<div class="sect"><h3 class="h4"><span><span class="dot" style="background:${w?'#8e8e93':dot}"></span>${LAB[fl.type]}${w?' · marked wrong':''}</span><button type="button" class="lnk" data-do="wrong" data-t="${fl.type}" aria-label="${w?'Mark':'Mark'} &quot;${LAB[fl.type]}&quot; as ${w?'right':'wrong'}">${w?'Mark as right':'Mark as wrong'}</button></h3><div class="${w?'wrongb':''}">${b}</div></div>`}).join('');
-  const also=[...r.toGrade.map(i=>`${titleOf(i)} was handed in and waits for your grading.`),...(r.onlyQuiz?[`${titleOf(r.onlyQuiz)} is missing, but one missing quiz alone gives no flag.`]:[])];
-  const one='';
-  return head(r,'sum')+`<div class="sgrid"><div class="scol">${act}
-  <div class="card evid"><h2 class="h2" style="padding:18px 20px 4px;margin:0">What the data shows</h2><div class="evk">${stats}</div>${sects}${one?`<div class="sect" style="padding-top:0;border:0">${one}</div>`:''}${also.length?`<div class="sect sm muted"><b style="color:#1d1d1f">Also in the data:</b> ${also.join(' ')}</div>`:''}<div class="sect sm muted">We do not know why. The data shows what happened, not the reason.</div></div></div></div>`}
-function head(r,tab){const s=r.st,g=G[s.group_id],lv=level(r),id=s.id.toLowerCase();
-  const pill=lv==='now'?'<span class="pill red">Needs help now</span>':lv==='watch'?'<span class="pill amb">To watch</span>':lv==='none'?'<span class="pill">All flags marked wrong</span>':'';
-  const t=(k,href,label)=>`<a href="#${href}" data-go="${href}" class="${tab===k?'on':''}"${tab===k?' aria-current="page"':''}>${label}</a>`;
-  const f=(l,v,c)=>`<div${c?` class="${c}"`:''}><dt>${l}</dt><dd>${v}</dd></div>`;
-  const meta=[s.id,g.name,'TA '+esc(g.ta),'Lab '+g.lab,'Last active '+(s.last_active_at?fmt(s.last_active_at):'–')].map(x=>`<span>${x}</span>`).join('');
-  return `<header class="phead"><div class="av pav" aria-hidden="true">${s.name.split(' ').map(x=>x[0]).slice(0,2).join('')}</div><div class="pmain"><div class="pname"><h1 class="h1">${esc(s.name)}</h1>${pill}</div><div class="pmeta">${meta}</div><div class="pmail"><a href="mailto:${esc(s.email)}" onclick="return false" title="Demo: opens nothing">${esc(s.email)}</a></div></div></header><nav class="utabs ubar" aria-label="Student views">${t('sum',id,'Summary')}${t('record',id+'-record','Full record')}</nav>`}
-function mainRecord(r){
-  const rows=D.items.map(it=>{const c=cell(r,it);return `<tr><td style="padding:7px 20px;border-top:1px solid #e5e5ea">${esc(it.title)}${it.counts_toward_grade?'':' <span class="muted">(practice)</span>'}</td><td class="muted" style="border-top:1px solid #e5e5ea">${fmt(it.due_at)}</td><td style="border-top:1px solid #e5e5ea" class="${c.red?'rd':c.grey?'gy':''}">${c.t}${c.note?` <span class="cn">${c.note}</span>`:''}<div class="sm muted">${esc(c.tip)}</div></td></tr>`}).join('');
-  return head(r,'record')+`<div class="card" style="margin-top:20px"><h2 class="h2" style="padding:14px 20px;margin:0">All items <span class="muted sm" style="font-weight:400">· scores are the best attempt</span></h2><table style="width:100%;border-collapse:collapse;font-size:13px"><caption class="sr">All items for ${esc(r.st.name)}, with due date and result</caption><thead><tr class="muted sm"><th scope="col" style="text-align:left;padding:6px 20px;font-weight:500">Item</th><th scope="col" style="text-align:left;font-weight:500">Due</th><th scope="col" style="text-align:left;font-weight:500">Result</th></tr></thead><tbody>${rows}</tbody></table><div style="padding:6px 20px 16px;border-top:1px solid #e5e5ea">${chart(r)}</div></div>`}
-function drawerHtml(){const e=st.mail.e;
-  return `<div class="scrim" data-do="close"></div><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="mailtitle">
-  <div class="hd" style="padding:20px 24px;border-bottom:1px solid #e5e5ea"><div><h2 class="h2" id="mailtitle" style="margin:0">${esc(e.title)}</h2><div class="muted sm">Read and edit the text before you send it.</div></div><button type="button" class="x" data-do="close" aria-label="Close">✕</button></div>
-  <div style="padding:0 24px"><div class="mrow"><span class="muted mlab" id="tolab">To</span><span aria-labelledby="tolab">${esc(e.to)}</span><span class="sm muted" style="margin-left:auto">From the suggested action</span></div>${e.kind==='ta'&&e.base&&e.base.now.length+e.base.watch.length>1?(()=>{const all=[...e.base.now,...e.base.watch],left=all.filter(i=>!e.out.includes(i)).length;return `<div class="mrow" style="align-items:flex-start"><span class="muted mlab" id="ablab">About</span><div><div class="schips" role="group" aria-labelledby="ablab">${all.map(i=>{const nm=first(S[i].st.name),o=e.out.includes(i),wt=e.base.watch.includes(i);return o?`<button type="button" class="schip off" data-do="stuin" data-i="${i}" aria-label="Add ${esc(nm)} back">+ ${esc(nm)}</button>`:`<span class="schip">${esc(nm)}${wt?' <span class="muted">· to watch</span>':''}<button type="button" class="schx" data-do="stuout" data-i="${i}" aria-label="Take ${esc(nm)} out of this email"${left<2?' disabled':''}>×</button></span>`}).join('')}</div><div class="sm muted" style="margin-top:4px">${left}${left===1?' student':' students'} in this email. Taking one out writes the text again.</div></div></div>`})():''}<div class="mrow"><label class="muted mlab" for="mailsub">Subject</label><input id="mailsub" class="minp" value="${esc(e.subject)}"></div><label for="mailbody" class="muted sm" style="display:block;padding:12px 0 0">Message</label></div>
-  <textarea id="mailbody" aria-describedby="mailerr" style="flex:1;width:100%;border:0;padding:8px 24px 16px;font:inherit;line-height:1.6;resize:none">${esc(e.body)}</textarea>
-  <div style="padding:16px 24px;border-top:1px solid #e5e5ea"><div style="display:flex;gap:8px;align-items:center"><button type="button" class="btn pri" data-do="sent">Send</button><button type="button" class="btn" data-do="close">Cancel</button></div><div class="sm" id="mailerr" role="alert" style="color:#d70015;margin-top:8px"></div><div class="sm muted" style="margin-top:4px">Demo only: no email is sent. Reloading the page clears your changes.</div></div></aside>`}
-function toastHtml(){const t=st.toast;if(!t)return '';
-  const undo=t.undo?`<button type="button" class="btn dk" data-do="undo">Undo</button>`:'';
-  let main='',next='';
-  if(t.kind==='sent'){const nx=notContacted()[0];main=`<b>${esc(t.label)} sent.</b>${t.stays?` <span class="tl">${esc(t.stays)}</span>`:''}`;
-    next=nx?`<button type="button" class="btn pri" data-go="${nx.st.id.toLowerCase()}">Next: ${esc(first(nx.st.name))} →</button>`:`<span class="tl">Everyone on "Needs help now" is done.</span><button type="button" class="btn pri" data-go="bell">Next: To do (${taskData().n}) →</button>`}
-  else main=`<b>${esc(t.msg)}</b>${t.sub?` <span class="tl">${esc(t.sub)}</span>`:''}`;
-  return `<div class="toast" role="status"><span style="color:#30d158" aria-hidden="true">✓</span><div>${main}</div>${undo}${next}<button type="button" class="x" data-do="toastx" aria-label="Close message" style="color:#fff">✕</button></div>`}
-function allTable(){
-  const its=D.items,ord={now:0,watch:1,none:2,'':3},wk=[...Array(D.current_week)].map((_,i)=>i+1);
-  const srt=(a,b)=>(a.withdrawn?1:0)-(b.withdrawn?1:0)||(ord[level(a)]-ord[level(b)])||cmp(a,b)||a.st.id.localeCompare(b.st.id);
-  const th='padding:8px 6px;font-weight:500;color:#424245;font-size:12px;position:sticky;top:0;background:#f5f5f7;border-bottom:1px solid #e5e5ea;z-index:2;line-height:1.2';
-  const ncol=2+its.length+wk.length;
-  let h=`<table class="all"><caption class="sr">All ${R.rows.length} students. Each row has the flag, the result for every item, and minutes online for every week.${st.allBy==='group'?' Grouped by course group.':' Flagged students first.'}</caption><thead><tr><th scope="col" class="stk" style="${th};text-align:left;padding-left:12px;z-index:3">Student</th><th scope="col" style="${th}">Flag</th>${its.map(i=>`<th scope="col" style="${th}">${esc(short(i.title))}<div style="font-weight:400;font-size:11px">${i.counts_toward_grade?'due '+fmt(i.due_at):'practice'}</div></th>`).join('')}${wk.map(w=>`<th scope="col" style="${th}">Week ${w}<div style="font-weight:400;font-size:11px">${w===D.current_week?'not over':'minutes'}</div></th>`).join('')}</tr></thead><tbody>`;
-  const row=r=>{const s=r.st,l=level(r),fl=r.withdrawn?'<span class="muted">left</span>':l==='now'?'<span class="pill red sm3">Needs help</span>':l==='watch'?'<span class="pill amb sm3">To watch</span>':l==='none'?'<span class="muted">marked wrong</span>':'<span class="muted">–</span>';
-    const jl=s.enrolled_on>D.course.term_start&&s.status==='active'?' <span class="muted">· joined '+fmt(s.enrolled_on)+'</span>':'';
-    let x=`<tr data-open="${s.id}"><th scope="row" class="stk" style="padding:6px 12px;white-space:nowrap;text-align:left;font-weight:400"><a href="#${s.id.toLowerCase()}" data-go="${s.id.toLowerCase()}"><b>${esc(s.name)}</b></a> <span class="muted">${s.id} · ${s.group_id}</span>${jl}</th><td style="text-align:center;white-space:nowrap;padding:0 6px">${fl}</td>`;
-    x+=its.map(i=>{const c=cell(r,i);return `<td title="${esc(c.tip)}" style="padding:6px 5px;text-align:center;white-space:nowrap;${c.red?'color:#d70015;font-weight:500':c.grey?'color:#636366':c.amber?'color:#b35300':''}">${c.t}${c.note?`<div class="cn">${c.note}</div>`:''}</td>`}).join('');
-    x+=wk.map(w=>{const v=r.act[w];const ws=new Date(new Date(D.course.term_start).getTime()+(w-1)*6048e5).toISOString().slice(0,10);if(r.withdrawn&&ws>=s.status_changed_on)return `<td style="text-align:center;color:#636366">left</td>`;return v===undefined?`<td title="No row in the data (not enrolled yet)" style="text-align:center;color:#636366">–</td>`:`<td style="padding:6px 5px;text-align:center;${w===D.current_week?'color:#636366;font-style:italic':''}">${v}</td>`}).join('');
-    return x+'</tr>'};
-  if(st.allBy==='group'){for(const g of D.course.groups){const rs=R.rows.filter(r=>r.st.group_id===g.id).sort(srt),nn=rs.filter(r=>level(r)==='now').length,nw=rs.filter(r=>level(r)==='watch').length;
-      h+=`<tr class="grp"><th scope="rowgroup" colspan="${ncol}" style="text-align:left"><span class="stk2">${g.name} · TA ${esc(g.ta)} · lab ${g.lab} · ${rs.length} students · ${nn} need help now, ${nw} to watch</span></th></tr>`+rs.map(row).join('')}}
-  else h+=[...R.rows].sort(srt).map(row).join('');
-  return h+'</tbody></table>'}
-const TABS=[['help','Who needs help'],['home','Home'],['assignments','Assignments'],['grades','Grades'],['people','People']];
-function railHtml(){const on=st.view==='tab'?st.tabName:'help';
-  const it=([k,n])=>k==='help'?`<a href="#${(st.sel||'').toLowerCase()}" data-go="${(st.sel||'').toLowerCase()}" class="tb${on==='help'?' on':''}"${on==='help'?' aria-current="page"':''}>${n}</a>`
-    :`<a href="#tab-${k}" data-go="tab-${k}" class="tb soon${on===k?' on':''}"${on===k?' aria-current="page"':''} aria-label="${n}, in progress">${n}</a>`;
-  return TABS.map(it).join('')}
-const PLAN={ // plan only: not built, the brief asks for one flow. Every line is our assumption.
- home:{what:'The course start page for Mila and the TAs.',items:['Coming up: what is due in the next 7 days (Assignment 3 and Quiz 7 on 1 Nov).','To do: what needs grading, with a count (Assignment 2: 6 hand-ins), and how many students need help now, with a link.','Announcements to the whole class.'],link:'It sends Mila to "Who needs help" each week, so she does not have to remember to check.'},
- assignments:{what:'Every graded item of the course: 8 quizzes, 3 assignments, the midterm and the final project, plus the practice set.',items:['Items grouped by type (quizzes, assignments, exams, project). For each: due date, handed in, missing, waiting for grading.','Late and extension rules from the grading policy, next to each item.','Results that are low for the whole class (like Quiz 4), so Mila can fix the item, not blame the students.'],link:'"Not handing in" and the Quiz 4 rule use the same data. The list would link to each item here.'},
- grades:{what:'The gradebook: where Mila and the TAs grade and give extensions.',items:['A table of all students and all items, where Mila enters and returns grades.','A grading queue: Assignment 2 has 6 hand-ins waiting.','On each item: give an extension, excuse a student (like Aleksandra\'s midterm), or write to the students who have not handed in.'],link:'Today "To do" says "Do this in your gradebook". This tab would be that gradebook.'},
- people:{what:'Everyone in the course: 32 students and 2 TAs, in 2 groups.',items:['Teachers and TAs first, then students by group, with lab time.','Status: active, joined late (Amara), left the course (Nemanja).','Email a person or a whole group from here, and a link to each student page in "Who needs help".'],link:'"Who is not on the list, and why" uses this status data.'}};
-function tabPage(){const n=(TABS.find(x=>x[0]===st.tabName)||[,''])[1],p=PLAN[st.tabName],back=(st.sel||'').toLowerCase();
-  return `<main class="main" id="main"><h1 class="h1">${n}</h1><div class="card pad plan"><div class="planh"><span class="pill">Plan only · not built</span><span class="sm muted">The brief asks for one flow done well, so only "Who needs help" is built.</span></div>
-  ${p?`<h2 class="h2" style="margin-top:14px">What we plan to put here</h2><p class="muted" style="margin:4px 0 0">${esc(p.what)}</p><ul class="planl">${p.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3 class="h4" style="margin:14px 0 2px">How it links to "Who needs help"</h3><p class="muted" style="margin:0">${esc(p.link)}</p><p class="sm muted" style="margin:14px 0 0">Our assumption: this plan is not checked with a real teacher.</p>`:''}
-  <p style="margin:14px 0 0"><a href="#${back}" data-go="${back}">Go to Who needs help</a></p></div></main>`}
+// ---- V7 (20 Dec): "All students" is a page with 5 tabs, search and a group filter; a row opens the student in a side panel.
+// Layout and words from canvas boards V7 12b to 12g ("Version 7 (new look, canvas only)"). Priority rules are unchanged (logic.js).
+let view='students',page7='',lastPan=null,closing=false,tab='now',bell=false,q='',grp='',flt='',pan=null;
+// Two tabs (Act now, All). The other groups are a filter on All, so the tabs stay short.
+const TABS7=[['now','Act now'],['everyone','All']],FLT7=[['now','Act now'],['watch','To watch'],['noflag','No flag'],['left','Left']];
+const inTab=r=>tab==='now'?bucket(r)==='now':(!flt||bucket(r)===flt);
+const bucket=r=>r.withdrawn?'left':risk(r)==='Watch'?'watch':risk(r)==='Clear'?'noflag':'now';
+const AV7=[['#e8eef7','#2d4a72'],['#f3ece4','#7a5530'],['#e7f1ec','#2f6b4f'],['#f1e9f3','#6b3f78'],['#f6efdf','#7a6224'],['#e6eff2','#2f5e6b']];
+const av7=(r,big,sm)=>{const [b,c]=AV7[Number(id(r).slice(1))%AV7.length],P=(window.PORTRAITS||{})[id(r)],sz=big?';width:48px;height:48px;font-size:16px':sm?';width:32px;height:32px;font-size:12px':'';return P?`<img class="av7 ph8" src="${P}" alt="" style="${sz.slice(1)}">`:`<span class="av7" style="background:${b};color:${c}${sz}" aria-hidden="true">${initials(r.st.name)}</span>`};
+const fold=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
+const midItem=()=>D.items.find(i=>i.category==='exam'&&/midterm/i.test(i.title));
+const shown7=()=>{const t=fold(q.trim());return A.rows.filter(r=>(!grp||r.st.group_id===grp)&&(!t||fold(r.st.name).includes(t)||fold(id(r)).includes(t)))};
+const order7=(a,b)=>(a.withdrawn-b.withdrawn)||(['now','watch','noflag','left'].indexOf(bucket(a))-['now','watch','noflag','left'].indexOf(bucket(b)))||(['Urgent','High','Watch','Clear'].indexOf(risk(a))-['Urgent','High','Watch','Clear'].indexOf(risk(b)))||b.missing.length-a.missing.length||id(a).localeCompare(id(b));
+function phrase7(r,f){
+ if(f.type==='handin'){const n=f.items.length,ex=f.items.some(i=>i.category==='exam');return ex?'Missed the midterm'+(n>1?' + '+(n-1)+' more':''):n+' item'+(n>1?'s':'')+' not handed in'}
+ if(f.type==='quiet')return f.zero?'0 min online, 2 weeks':`Online ${r.avgEarly} → ${r.avgLate} min a week`;
+ if(f.type==='low')return f.mid?'Midterm '+pct(f.mid.p):f.quizzes.length+' quizzes under 50%';
+ return 'Low online since week 1'}
+function why7(r){if(r.withdrawn)return 'Left on '+date(r.st.status_changed_on);const L=live(r);if(!L.length)return r.facts.length?'Signals dismissed':'';return L.slice(0,2).map(f=>phrase7(r,f)).join(' · ')}
+function mid7(r){if(r.withdrawn)return ['left','mut'];if(r.mid)return [pct(r.mid.p),''];const m=midItem();
+ if(m&&r.missing.includes(m))return ['missing','bad'];if(m&&(r.byItem[m.id]||[]).some(x=>x.status==='excused'))return ['excused',''];return ['–','mut']}
+function wk7(r){if(r.withdrawn)return ['left','mut'];const v=r.act[A.full];return v==null?['–','mut']:[v+' min',v===0?'bad':'']}
+function pill7(r){const b=bucket(r);return b==='now'?'<span class="p7 ph">Act now</span>':b==='watch'?'<span class="p7 pw">To watch</span>':b==='left'?'<span class="p7 pl">Left course</span>':r.facts.length?'<span class="nf">Dismissed</span>':'<span class="nf">No flag</span>'}
+function row7(r){const m=mid7(r),w=wk7(r),g=group(r),sel=pan===id(r);
+ return `<tr data-act="row:${id(r)}"${sel?' class="sel7" aria-selected="true"':''}><td><div class="who7">${av7(r)}<div><div class="nm7">${r.st.name}</div><div class="sb7">${id(r)} · ${g.name}</div></div></div></td><td class="rs7">${why7(r)||'<span class="dash">—</span>'}</td><td class="mut">${g.name} · ${g.ta}</td><td class="${m[1]}">${m[0]}</td><td class="${w[1]}">${w[0]}</td><td>${pill7(r)}</td><td class="op7"><button type="button" class="op7b" data-act="row:${id(r)}" aria-label="Open ${r.st.name}">Open <span aria-hidden="true">→</span></button></td></tr>`}
+function seg7(){const all=shown7(),n=k=>k==='everyone'?all.length:all.filter(r=>bucket(r)===k).length;
+ return TABS7.map(([k,l])=>`<button type="button" role="tab" data-act="tab:${k}" aria-selected="${tab===k}"${tab===k?' class="on"':''}>${l} <span>${n(k)}</span></button>`).join('')}
+// "All" tab: every student, every item and every week (board V7 12 "All students, search and filters").
+// Cell rules from the previous version: best attempt counts; never "missing" before the deadline, before joining or after leaving.
+function cell7(r,it){const s=r.st,rows=r.byItem[it.id]||[],g=rows.filter(x=>x.status==='graded'&&x.score!=null);
+ if(g.length){const b=g.reduce((m,x)=>x.score>m.score?x:m),p=b.score/it.max_points;
+  const note=[b.late_days>0?'late':'',b.score>it.max_points?'bonus':'',b.extension_until?'ext.':''].filter(Boolean).join(', ');
+  const tip=[short(it.title)+': best attempt '+b.score+'/'+it.max_points,g.length>1?'best of '+g.length:'',b.late_days>0?'late '+b.late_days+' d, penalty already in the score':'',b.extension_until?'extension to '+date(b.extension_until):''].filter(Boolean).join(' · ');
+  return {t:pct(p),c:p<0.5?'bad':'',note,tip}}
+ const o=rows[0];
+ if(o&&o.status==='excused')return {t:'excused',c:'mut',tip:'Excused. Not counted as missing.'};
+ if(o&&o.status==='submitted')return it.due_at<D.as_of?{t:'to grade',c:'amb',tip:'Handed in. Waiting for your grade.'}:{t:'early',c:'mut',tip:'Handed in early. Not due yet.'};
+ if(o&&o.status==='missing'){if(r.withdrawn&&it.due_at.slice(0,10)>s.status_changed_on)return {t:'left',c:'mut',tip:'Left the course on '+date(s.status_changed_on)+'. Not counted.'};return {t:'missing',c:'bad',tip:'Nothing handed in. Due '+date(it.due_at)+'.'}}
+ if(it.due_at>D.as_of)return {t:'not due',c:'mut',tip:'Not due yet. Never called missing.'};
+ if(s.enrolled_on>it.due_at.slice(0,10))return {t:'not joined',c:'mut',tip:'Joined '+date(s.enrolled_on)+', after the deadline. Not counted.'};
+ return {t:'–',c:'mut',tip:'No row in the data for this item.'}}
+// Students table: short text cells only, one row per student. Detail is in the side panel (non-modal, the table stays in view).
+// Students table: one pattern in every cell (main value on top, a short grey line under it), so more fits in the same width.
+// Flag and reasons share one "Status" column. Detail stays in the side panel.
+const cap8=t=>`<span class="sub8">${t}</span>`;
+const daysAgo=d=>Math.round((Date.parse(D.as_of.slice(0,10))-Date.parse(d.slice(0,10)))/864e5);
+// Cells stay short: the value, and a second line only when it is about this student (reasons, a drop, low quizzes).
+// What a column means and when it is red is in the header tooltip (ⓘ); item names and dates are in the cell tooltip.
+const esc8=t=>String(t).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+function online7(r){if(r.withdrawn)return '<span class="mut8">left</span>';const v=r.act[A.full];if(v==null)return '<span class="mut8">–</span>';
+ const drop=r.avgEarly!=null&&r.avgEarly>=v*1.5;return `<span class="${v<A.classMedian/2?'bad8':''}">${v} min</span>${drop?cap8('was ~'+r.avgEarly):''}`}
+const TIPS8={
+ Student:'Name, student ID, group and TA. Students with the same name have different IDs.',
+ Status:'Act now: a missed exam or project, or two kinds of signal. To watch: one signal. Point at a status to see why. Signals: missed deadlines, activity drop, low results, consistently low activity.',
+ Missing:'Past-due graded work with nothing handed in. One missing quiz alone is not a flag, because the lowest quiz is dropped. Point at a number to see the items.',
+ Midterm:'Best attempt. Pass mark 50%. The midterm is 20% of the final grade. Red: missing or under 50%.',
+ Quizzes:'Average of best attempts on graded quizzes. The grey line counts quizzes under 50%; red from 2. Quiz 4 was hard for the whole class and is not counted.',
+ Online:'Minutes online in the last full week. Red: under half of the class median (half = MEDIAN min). "was" = the weeks 1 to 4 average, shown when time fell by a third or more.',
+ 'Last active':'Days since the student last did anything in the course. Red: 14 days or more. Point at it for the date.',
+ 'Next step':'The suggested action from the rules. ✓ means it was done in this demo. Open the student to act.'};
+function th8(label,key,cls,right){const t=TIPS8[key||label].replace('MEDIAN',Math.round(A.classMedian/2));
+ return `<th scope="col"${cls?` class="${cls}"`:''}><span class="th8">${label}<button type="button" class="i8${right?' r8':''}" aria-label="About ${label}: ${esc8(t)}" data-tip="${esc8(t)}">i</button></span></th>`}
+function tbl7(rows){const W=A.full;
+ const status=r=>{const b=bucket(r),lab=b==='now'?'Act now':b==='watch'?'To watch':b==='left'?'Left course':'No flag',cl=b==='now'?'ph':b==='watch'?'pw':b==='left'?'pl':'ok8';
+  const w=b==='left'?'Left the course on '+date(r.st.status_changed_on)+'.':why7(r)||'';
+  // the reason is a tooltip on the status (hover or focus); screen readers get it as text
+  return w?`<span class="p7 ${cl} sm8 tp8" tabindex="0" data-tip="${esc8(w)}">${lab}<span class="sr">: ${esc8(w)}</span></span>`:`<span class="p7 ${cl} sm8">${lab}</span>`};
+ const miss=r=>{if(r.withdrawn)return '<span class="mut8">–</span>';const n=r.missing.length;if(!n)return '<span class="mut8">0</span>';
+  return `<span class="${r.facts.some(f=>f.type==='handin')?'bad8':''}" title="${esc8(r.missing.map(i=>short(i.title)+' · due '+date(i.due_at)).join('\n'))}">${n}</span>`};
+ const mid=r=>{const x=mid7(r),cl=x[1]==='bad'?'bad8':x[1]==='mut'?'mut8':'';const m=midItem(),c=m&&!r.withdrawn?cell7(r,m):null;
+  return `<span class="${cl}"${c?` title="${esc8(c.tip)}"`:''}>${x[0]}</span>`};
+ const quiz=r=>{if(r.withdrawn)return '<span class="mut8">–</span>';const qs=D.items.filter(i=>i.category==='quiz'&&i.counts_toward_grade),ps=qs.map(i=>A.bestPct(r.byItem,i.id)).filter(p=>p!=null);if(!ps.length)return '<span class="mut8">–</span>';
+  const avg=ps.reduce((a,b)=>a+b,0)/ps.length,low=qs.filter(i=>!A.classLow[i.id]&&A.bestPct(r.byItem,i.id)!=null&&A.bestPct(r.byItem,i.id)<0.5);
+  return `<span class="${avg<0.5?'bad8':''}" title="${ps.length} of ${qs.length} graded">${pct(avg)}</span>${low.length?`<span class="sub8${low.length>=2?' bad8':''}" title="${esc8(low.map(i=>short(i.title)).join(', '))}">${low.length} under 50%</span>`:''}`};
+ const next=r=>{if(r.withdrawn)return '<span class="mut8">–</span>';const d=state.done[id(r)];if(d)return `<span class="ok9">✓ ${d}</span>`;if(risk(r)==='Clear')return '<span class="mut8">No action</span>';return `<span class="nx8">${action(r).title}</span>`};
+ const last=r=>{const d=r.st.last_active_at;if(!d)return '<span class="mut8">–</span>';const n=daysAgo(d);return `<span class="${n>=14&&!r.withdrawn?'bad8':''}" title="${date(d)}">${n<=0?'today':n===1?'yesterday':n+' days ago'}</span>`};
+ const row=r=>{const s=r.st,g=group(r);
+  return `<tr data-act="row:${id(r)}"${pan===id(r)?' class="sel7" aria-selected="true"':''}><th scope="row" class="stk7"><div class="who8">${av7(r,0,1)}<div><button type="button" class="nm8" data-act="row:${id(r)}">${s.name}</button><span class="sid8">${id(r)} · ${g.name} · ${g.ta.split(' ')[0]}</span></div></div></th><td class="st8">${status(r)}</td><td>${miss(r)}</td><td>${mid(r)}</td><td>${quiz(r)}</td><td>${online7(r)}</td><td>${last(r)}</td><td class="nxc">${next(r)}</td></tr>`};
+ return `<div class="wrap8 sum8" tabindex="0" role="region" aria-label="Students table"><table class="t8 fx8"><colgroup><col class="c-st"><col class="c-sta"><col class="c-mi"><col class="c-md"><col class="c-qz"><col class="c-on"><col class="c-la"><col class="c-nx"></colgroup><caption class="sr">${rows.length} students, flagged students first. Select a name to open the details.</caption><thead><tr>${th8('Student','Student','stk7')}${th8('Status')}${th8('Missing')}${th8('Midterm')}${th8('Quizzes')}${th8('Online, week '+W,'Online')}${th8('Last active','Last active','',1)}${th8('Next step','Next step','nxc',1)}</tr></thead><tbody>${rows.map(row).join('')}</tbody></table></div>
+ <p class="ft7">Flagged students first. Point at ⓘ in a column header for what it means.</p>`}
+function table7(){const rows=shown7().filter(inTab).sort(order7),lab=tab==='now'?'Act now':flt?FLT7.find(f=>f[0]===flt)[1]:'All students',c=Object.values(A.classLow)[0];
+ const empty=q.trim()||grp?'No student matches the search or the group.':'No students in this tab.';
+ return `<h1 class="h17">${lab} <span class="cnt8">${rows.length}</span></h1>`+(rows.length?tbl7(rows):`<p class="empty7">${empty}</p>`);
+ return `<h1 class="h17">${lab}</h1>${rows.length?`<div class="t7wrap"><table class="t7"><caption class="sr">${lab}: ${rows.length} students, with why they are flagged, midterm and minutes online in week ${A.full}. Flagged students first.</caption><thead><tr><th scope="col">Student</th><th scope="col">Why flagged</th><th scope="col">Group · TA</th><th scope="col">Midterm</th><th scope="col">Online, week ${A.full}</th><th scope="col">Flag</th><th scope="col"><span class="sr">Open</span></th></tr></thead><tbody>${rows.map(row7).join('')}</tbody></table></div>`:`<p class="empty7">${empty}</p>`}
+ <p class="ft7">Flagged students first. Week ${A.full} is the last full week.${c?' '+short(c.item.title)+' does not count in flags.':''}</p>`}
+function timeline7(f){const by=its=>{const m={};its.forEach(i=>{(m[i.due_at.slice(0,10)]=m[i.due_at.slice(0,10)]||[]).push(short(i.title))});return Object.entries(m).sort((a,b)=>a[0]<b[0]?-1:1)};
+ const up=by(D.items.filter(i=>i.counts_toward_grade&&i.due_at>D.as_of)).slice(0,2),li=(c,d,t,s)=>`<li class="${c}"><i aria-hidden="true"></i><span class="d">${date(d)}</span><span class="t">${t.join(', ')}</span><span class="st">${s}</span></li>`;
+ return `<ul class="dw-tl">${by(f.items).map(([d,t])=>li('miss',d,t,'Missed')).join('')}${li('now',D.as_of,['Today'],'')}${up.map(([d,t])=>li('up',d,t,'Due')).join('')}</ul>`}
+// Activity chart for the drawer: every student gets one. Weeks under half of the class median are red,
+// so a problem shows at once; for a student with no activity signal the caption says it is normal.
+function chart7(r){const W=A.full,med=A.classMedian,half=med/2,pts=Array.from({length:W},(_,i)=>r.act[i+1]);
+ const vals=pts.filter(v=>v!=null),max=Math.max(med*1.3,...vals,60),pc=v=>Math.round(v/max*1000)/10;
+ const sig=live(r).find(f=>f.type==='quiet'||f.type==='lowact'),bad=v=>v!=null&&v<half;
+ const avgAll=vals.length?Math.round(vals.reduce((a,b)=>a+b,0)/vals.length):null;
+ let cap;
+ if(r.withdrawn)cap=`<p class="cap8">Left the course on ${date(r.st.status_changed_on)}. No activity after that is counted.</p>`;
+ else if(sig)cap=`<p class="cap8 bad">${sig.type==='lowact'?`Under half of the class median every week (about ${r.avgAll} min a week).`:sig.zero?`0 min in weeks ${W-1} and ${W}. Weeks 1 to 4: about ${r.avgEarly} min a week.`:`Fell from about ${r.avgEarly} to ${r.avgLate} min a week.`}</p>`;
+ else if(vals.some(bad))cap=`<p class="cap8">Some weeks are low, but not enough for a signal. About ${avgAll} min a week.</p>`;
+ else cap=`<p class="cap8 ok">${icon('check')} Online time looks normal: about ${avgAll} min a week.</p>`;
+ return `<div class="bc8" role="img" aria-label="Minutes online per week. ${pts.map((v,i)=>'Week '+(i+1)+': '+(v??'no data')).join(', ')}. Class median ${med}, half ${Math.round(half)}.">
+ <div class="bc8p"><i class="ln8" style="bottom:${pc(med)}%"><span>median ${med}</span></i><i class="ln8 h" style="bottom:${pc(half)}%"><span>half ${Math.round(half)}</span></i>
+ ${pts.map(v=>`<div class="bcol8">${v==null?'<span class="bv8 mut">–</span>':`<span class="bv8${bad(v)?' r':''}">${v}</span><b class="bar8${bad(v)?' r':''}" style="height:${Math.max(pc(v),v?1.5:0)}%"></b>`}</div>`).join('')}</div>
+ <div class="bx8">${pts.map((_,i)=>`<span>W${i+1}</span>`).join('')}</div></div>${cap}`}
+function flag7(r,f){const off=!!state.hide[id(r)+f.type],first=live(r)[0]===f;let b='';
+ if(f.type==='handin')b=timeline7(f);
+ if(f.type==='quiet'||f.type==='lowact'&&!r.facts.some(x=>x.type==='quiet'))b=chart7(r);
+ if(f.type==='low')b=`<div class="dw-dl">${f.mid?`<div><span>Midterm exam</span><span class="red">${pct(f.mid.p)} · pass mark 50%</span></div>`:''}${f.quizzes.map(x=>`<div><span>${short(x.item.title)}</span><span class="red">${pct(x.p)}</span></div>`).join('')}</div>${f.quizzes.length?'<small>Best attempt counts.</small>':''}`;
+ if(f.type==='lowact')b=`<div class="dw-dl"><div><span>Weeks 1 to ${A.full}</span><span>about ${r.avgAll} min a week</span></div><div><span>Half the class median</span><span>${Math.round(A.classMedian/2)} min a week</span></div></div>`+b;
+ return `<div class="sig7${off?' off':''}"><div class="dw-sh"><h3><i class="dt7${off?' g':first&&bucket(r)==='now'?'':' o'}" aria-hidden="true"></i>${labels[f.type]}${off?'<span class="sr"> (dismissed)</span>':''}</h3>${btn('hide:'+id(r)+':'+f.type,off?'Mark as right':'Mark as wrong','dw-lk')}</div><p class="sum7">${phrase7(r,f)}</p><div class="ev7">${b}</div></div>`}
+// TA notes. DEMO DATA: not in course.json. The note for Nour is copied from canvas board V7 12g.
+// In a real product the TAs would write these after the lab.
+const TA_NOTES={
+ S010:[{by:'ta',on:'2026-10-23',text:'Nour was not at the last 2 labs. I sent her a message on Friday. No reply yet.'}],
+ S015:[{by:'ta',on:'2026-10-22',text:'Ivan came to the lab on Thursday and worked on the Quiz 5 corrections. He asked whether Assignment 2 can still be handed in late, and I told him to ask you. He was unsure about the regression part of the midterm, so we went through two examples together. He wants to try the practice set before the next lab.'}]};
+const avTA=(g,sz=32)=>{const P=(window.TA_PORTRAITS||{})[g.ta];return P?`<img class="av7 ph8" src="${P}" alt="" style="width:${sz}px;height:${sz}px">`:`<span class="av7" style="width:${sz}px;height:${sz}px" aria-hidden="true">${initials(g.ta)}</span>`};
+const avMe=(sz=32)=>`<span class="av7 me9" style="width:${sz}px;height:${sz}px" aria-hidden="true">${initials(D.course.teacher.name)}</span>`;
+function notes7(r){return [...(TA_NOTES[id(r)]||[]),...((state.notes||{})[id(r)]||[])]}
+function note7(r){const g=group(r),k=id(r),ns=notes7(r),ta=g.ta.split(' ')[0];
+ const one=(n,i)=>{const me=n.by==='me',long=n.text.length>170;return `<li class="nt9">${me?avMe():avTA(g)}<div class="nt9-b"><div class="nt9-h"><b>${me?D.course.teacher.name:g.ta}</b><span class="nt9-r">${me?'Teacher':'TA · '+g.name}</span><time datetime="${n.on}">${date(n.on)}</time></div><p class="nt9-t${long?' cl9':''}" id="nt-${k}-${i}">${esc8(n.text)}</p>${long?`<button type="button" class="nt9-more" data-act="more:${k}:${i}" aria-expanded="false" aria-controls="nt-${k}-${i}">Show more</button>`:''}</div></li>`};
+ return `<section class="blk7"><h3 class="lb7">Notes <span>${ns.length||'none yet'} · shared with ${ta} (TA)</span></h3><div class="nts9">${ns.length?`<ul class="nt9-l">${ns.map(one).join('')}</ul>`:`<p class="nt9-e">No notes about ${first(r)} yet. Add what you know so ${ta} sees it before the lab.</p>`}<form class="nt9-f" data-note="${k}">${avMe(28)}<label class="sr" for="nt9-in">Add a note about ${first(r)}</label><textarea id="nt9-in" rows="1" placeholder="Add a note for ${ta}…" maxlength="1000"></textarea><button type="submit" class="b7 pri nt9-s" disabled>Add note</button></form></div></section>`}
+function course7(r){const its=D.items;
+ return `<section class="blk7"><details class="all8"><summary><span class="lb7" style="margin:0">All coursework <span>${its.length} items · best attempt</span></span></summary><div class="dw-dl">${its.map(i=>{const c=cell7(r,i);return `<div><span>${short(i.title)}${i.counts_toward_grade?'':' <span class="mut8">(practice)</span>'} <span class="mut8">· due ${date(i.due_at)}</span></span><span class="${c.c==='bad'?'red':c.c==='mut'?'mut8':c.c==='amb'?'amb8':''}" title="${c.tip}">${c.t}${c.note?' · '+c.note:''}</span></div>`}).join('')}</div></details></section>`}
+function panel7(r){const g=group(r),k=id(r),lv=risk(r),done=state.done[k],graded=state.grades[k],n=r.missing.length,m=midItem();
+ let act;
+ if(r.withdrawn)act=`<section><div class="dw-lb">Suggested action</div><div class="dw-act">No action needed</div><p class="dw-tx">${first(r)} left the course on ${date(r.st.status_changed_on)}. Work due after that is not counted.</p></section>`;
+ else if(done)act=`<section><div class="dw-lb">Suggested action</div><div class="dw-act row">${icon('check')} ${done}</div><div class="dw-btns">${btn('reopen:'+k,'Reopen','b7')}</div></section>`;
+ else if(lv==='Clear')act=`<section><div class="dw-lb">Suggested action</div><div class="dw-act">No action needed</div><p class="dw-tx">${r.facts.length?'You dismissed every signal. You can restore them below.':'No active signals this week.'}</p></section>`;
+ else{const p=action(r);let main=p.kind,title=p.title,why=p.why;
+  if(main==='grade'&&graded){main='student';title='Offer office hours to '+first(r);why='You reviewed the submission. Ask how the midterm went and offer a meeting.'}
+  const ct={student:'Email '+first(r),ta:'Email TA',grade:'Review submission',watch:'Schedule check-in'};
+  const b=(a,c)=>btn(a+':'+k,icon(a==='watch'?'calendar':a==='grade'?'grade':'mail')+ct[a],c);
+  const due=title.startsWith('Contact')?['Today','red']:main==='ta'?['Lab '+p.lab.when,'org']:main==='watch'?['Next week','gry']:main==='grade'?['First','acc']:['This week','acc'];
+  const alt=main==='student'?'ta':'student';
+  act=`<section class="act7 act9"><div class="a9-e"><span class="dw-lb">Next step</span><span class="a9-due ${due[1]}">${due[0]}</span></div><div class="dw-act">${title}</div><p class="dw-tx">${why}</p><div class="a9-btns">${b(main,'b7 pri')}${btn(alt+':'+k,ct[alt],'a9-alt')}</div></section>`}
+ const on=r.facts.some(f=>f.zero)?['Online','0 min','Minutes online in the last 2 full weeks. In weeks 1 to 4 it was about '+r.avgEarly+' min a week.']:r.avgLate!=null?['Online',r.avgLate+' min/wk','Average minutes online a week in weeks '+(A.full-2)+' to '+A.full+'. In weeks 1 to 4 it was about '+r.avgEarly+' min a week.']:['Online',(r.avgAll??'–')+' min/wk','Average minutes online a week, counting full weeks only.'];
+ const mid=r.mid?[pct(r.mid.p),'Midterm score. The pass mark is 50%.']:m&&r.missing.includes(m)?['Missed','The midterm was not taken. It counts for 20% of the final grade.']:['–','No midterm grade yet.'];
+ const t=(l,v,s)=>`<div class="kf9"><div class="dw-lb">${l} <button type="button" class="i8 kf9-i" data-tip="${esc8(s)}" aria-label="About ${esc8(l)}: ${esc8(s)}">i</button></div><div class="dw-v${/^(0 min|Missed)$/.test(v)?' bad':''}">${v}</div></div>`;
+ const stats=r.withdrawn?'':`<section class="blk7"><h3 class="lb7">Key facts</h3><div class="dw-stats">${t(...on)}${t('Missed',n,n?'Missed deadlines: '+r.missing.map(i=>short(i.title)).join(', ')+'.':'No missed deadlines.')}${t('Midterm',...mid)}</div></section>`;
+ const hasAct=r.facts.some(f=>f.type==='quiet'||f.type==='lowact');
+ const activity=hasAct?'':`<section class="blk7"><h3 class="lb7">Online activity <span>minutes per week, full weeks</span></h3><div class="sig7">${chart7(r)}</div></section>`;
+ const flags=r.facts.length?`<section class="blk7"><h3 class="lb7">Why flagged <span>${live(r).length} of ${r.facts.length} signals</span></h3><div class="dw-two">${r.facts.map(f=>flag7(r,f)).join('')}</div></section>`:'';
+ const also=r.toGrade.map(i=>short(i.title)+' was submitted and is waiting for your grade.');
+ const enter=lastPan==null,swap=!enter&&lastPan!==k;lastPan=k;
+ const list=curList7(),at=list.indexOf(k),prev=list[at-1],next=list[at+1];
+ return `<aside class="pan7${enter?' in':''}${swap?' sw':''}" id="pan7" role="dialog" aria-labelledby="pan7t"><div class="dw-h"><div class="dw-id">${av7(r,1)}<div><h2 class="dw-nm" id="pan7t" tabindex="-1">${r.st.name} ${pill7(r).replace('class="nf"','class="p7 pl"')}</h2><div class="dw-mt">${k} · ${g.name} · TA ${g.ta} · Last active ${date(r.st.last_active_at)}</div></div></div><div class="dw-ha">${at>-1&&list.length>1?`<span class="pos8">${at+1} of ${list.length}</span><span class="pn8">${prev?btn('row:'+prev+':navp','‹','dw-nav').replace('<button ','<button aria-label="Previous student: '+get(prev).st.name+'" '):'<button type="button" class="dw-nav" disabled aria-label="Previous student">‹</button>'}${next?btn('row:'+next+':navn','›','dw-nav').replace('<button ','<button aria-label="Next student: '+get(next).st.name+'" '):'<button type="button" class="dw-nav" disabled aria-label="Next student">›</button>'}</span>`:''}<button type="button" class="dw-x" data-act="panx" aria-label="Close ${r.st.name}">×</button></div></div>
+ <div class="dw-body">${act}${r.withdrawn?'':note7(r)}${stats}${flags}${activity}${course7(r)}${also.length?`<section><p class="dw-s">${also.join(' ')}</p></section>`:''}</div></aside>`}
+function curList7(){return shown7().filter(inTab).sort(order7).map(id)}
+function refresh7(){const a=$('#lst7'),b=$('#seg7');if(a)a.innerHTML=table7();if(b)b.innerHTML=seg7()}
+function place7(){const p=$('#pan7');if(p)p.style.top=Math.max(0,document.querySelector('header').getBoundingClientRect().bottom)+'px'}
+addEventListener('scroll',place7,{passive:true});addEventListener('resize',place7);
+function students(){
+ const r=pan&&get(pan);if(!r)lastPan=null;
+ $('#app').innerHTML=`<div class="top7"><nav class="seg7" role="tablist" aria-label="Filter students" id="seg7">${seg7()}</nav><div class="tools7"><input type="search" id="q7" placeholder="Search students" aria-label="Search students" value="${q.replace(/"/g,'&quot;')}">${tab==='everyone'?`<select id="f7" aria-label="Filter by flag"><option value="">All flags</option>${FLT7.map(([k,l])=>`<option value="${k}"${flt===k?' selected':''}>${l} (${shown7().filter(r=>bucket(r)===k).length})</option>`).join('')}</select>`:''}<select id="g7" aria-label="Filter by group"><option value="">All groups</option>${D.course.groups.map(g=>`<option value="${g.id}"${grp===g.id?' selected':''}>${g.name} · ${g.ta}</option>`).join('')}</select></div></div><div id="lst7">${table7()}</div>
+ <footer class="row foot7">Data as of Wed ${date(D.as_of)}, 10:00 · Week 8 is still in progress<span class="spacer"></span>${btn('history','Activity log','plain')}${btn('reset','Reset demo','plain')}</footer>${r?panel7(r):''}`;
+ place7();
+}
+// Plan pages for the course menu. Text from the previous version (prototype v4). Not built: the brief asks for one flow.
+const PLAN7={
+ home:['Home','The course start page for Mila and the TAs.',['Coming up: what is due in the next 7 days (Assignment 3 and Quiz 7 on 1 Nov).','To do: what needs grading, with a count (Assignment 2: 6 hand-ins), and how many students are in "Act now", with a link.','Announcements to the whole class.'],'It sends Mila to "Who needs help" each week, so she does not have to remember to check.'],
+ assignments:['Assignments','Every graded item of the course: 8 quizzes, 3 assignments, the midterm and the final project, plus the practice set.',['Items grouped by type (quizzes, assignments, exams, project). For each: due date, handed in, missing, waiting for grading.','Late and extension rules from the grading policy, next to each item.','Results that are low for the whole class (like Quiz 4), so Mila can fix the item, not blame the students.'],'"Not handing in" and the Quiz 4 rule use the same data. The list would link to each item here.'],
+ grades:['Grades','The gradebook: where Mila and the TAs grade and give extensions.',['A table of all students and all items, where Mila enters and returns grades.','A grading queue: Assignment 2 has 6 hand-ins waiting.','On each item: give an extension, excuse a student (like Aleksandra\'s midterm), or write to the students who have not handed in.'],'Today the bell says "6 submissions to grade". This tab would be the gradebook where she grades them.'],
+ people:['People','Everyone in the course: 32 students and 2 TAs, in 2 groups.',['Teachers and TAs first, then students by group, with lab time.','Status: active, joined late (Amara), left the course (Nemanja).','Email a person or a whole group from here, and a link to each student in "Who needs help".'],'The "Left" tab in "Who needs help" uses this status data.']};
+function planPage(){const [n,what,items,link]=PLAN7[page7];
+ $('#app').innerHTML=`<h1 class="h17">${n}</h1><section class="plan7"><div class="planh7"><span class="p7 pl">Plan only · not built</span><span class="dw-s">The brief asks for one flow done well, so only "Who needs help" is built.</span></div>
+ <h2>What we plan to put here</h2><p>${what}</p><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul><h3>How it links to "Who needs help"</h3><p>${link}</p><p class="dw-s">Our assumption: this plan is not checked with a real teacher.</p>
+ <div class="dw-btns">${btn('list','Go to Who needs help','b7')}</div></section>
+ <footer class="row foot7">Data as of Wed ${date(D.as_of)}, 10:00 · Week 8 is still in progress<span class="spacer"></span>${btn('history','Activity log','plain')}${btn('reset','Reset demo','plain')}</footer>`}
+function top7(){
+ const c=Object.values(A.classLow)[0],p=pending(),items=[c&&['quiz',`${short(c.item.title)}: ${c.low} of ${c.took} scored below 50%`],p.length&&['grades',`${p.length} submissions to grade`]].filter(Boolean);
+ $('#bell7').innerHTML=`<button type="button" class="bell7" data-act="bell" aria-label="Notifications, ${items.length}" aria-expanded="${bell}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>${items.length?`<span class="badge7">${items.length}</span>`:''}</button>${bell?`<div class="menu7" role="menu"><b>Notifications</b>${items.map(([a,t])=>`<button type="button" role="menuitem" data-act="${a}">${t}</button>`).join('')}</div>`:''}`;
+ const on=view==='page'?page7:'help';
+ document.title=(on==='help'?'Who needs help':({home:'Home',assignments:'Assignments',grades:'Grades',people:'People'})[on]||'Who needs help')+' · DA101';$('#nav7').innerHTML=[['help','Who needs help'],['home','Home'],['assignments','Assignments'],['grades','Grades'],['people','People']].map(([k,t])=>`<button type="button" class="tb7${on===k?' on':''}${k==='help'?'':' soon'}" data-act="${k==='help'?'list':'page:'+k}"${k==='help'?'':' title="Plan only, not built yet"'}${on===k?' aria-current="page"':''}>${t}</button>`).join('');
+}
+function start(data){
+ D=data;A=analyse(D);storageKey='da101-v2-'+D.as_of;
+ state={done:{},hide:{},quiz:false,grades:{}};
+ try{Object.assign(state,JSON.parse(localStorage.getItem(storageKey)))}catch{}
+ selected=id(queue().find(r=>!state.done[id(r)])||queue()[0]||A.rows[0]);
+ $('#top').innerHTML=`<span class="logo">${icon('book')}</span><b>${D.course.code}</b><span class="course">/</span><strong class="course">${D.course.title}</strong><span class="spacer"></span><span id="bell7"></span><span class="person row"><span class="avatar">MN</span>${D.course.teacher.name}</span>`;
+ render();
+}
 function render(){
-  $('#tabs').innerHTML=railHtml();if(st.mail)st.toast=null;const fk=focusKey(document.activeElement);
-  const back=st.page==='tasks'?'tasks':(st.sel||'').toLowerCase();
-  const title=st.view==='all'?`<div><a href="#${back}" data-go="${back}" class="sm">‹ Who needs help</a></div>`:`<div class="ptitle">Who needs help <span class="muted sm" style="font-weight:400;margin-left:6px">Week ${D.current_week} of ${D.course.weeks_in_term}</span></div>`;
-  const wrap=inner=>`<div class="col"><div class="subbar">${title}</div><div class="row">${inner}</div></div>`;
-  if(st.view==='tab'){$('#body').innerHTML=tabPage()}
-  else if(st.view==='all'){$('#body').innerHTML=wrap(`<main class="main" id="main" style="padding:20px 24px;width:100%;max-width:none"><div class="hd"><h1 class="h1">All students <span class="muted" style="font-weight:400">${R.rows.length}</span></h1><div style="display:flex;align-items:center;gap:8px"><span class="sm muted">Order</span><div class="seg" role="group" aria-label="Order of the table"><button type="button" data-go="all" class="${st.allBy==='flag'?'on':''}" aria-pressed="${st.allBy==='flag'}">Flagged first</button><button type="button" data-go="all-group" class="${st.allBy==='group'?'on':''}" aria-pressed="${st.allBy==='group'}">By group</button></div></div></div><div class="legend"><span><b>${inLevel('now').length}</b> need help now</span><span><b>${inLevel('watch').length}</b> to watch</span><span><b>${R.rows.length-inLevel('now').length-inLevel('watch').length}</b> no flag or left</span><span class="sep"></span><span><i class="sw swr"></i>missing or under 50%</span><span><i class="sw swg"></i>not due, not joined, left or excused</span><span class="muted">Best attempt counts. ${short(R.classLow.Q4?R.classLow.Q4.item.title:'')} does not count in flags.</span></div><div class="card allwrap" tabindex="0" aria-label="All students table, scrolls">${allTable()}</div><p class="sm muted" style="margin-top:10px">– means there is no row in the data. Small words under a score: late (the penalty is already in the score), bonus (more than full points), ext. (extension). The practice set does not count toward the grade. Week ${D.current_week} is not over (grey, in italics). Students with the same name have different IDs and groups.</p></main>`)}
-  else{const r=S[st.sel];$('#body').innerHTML=wrap(`<nav class="list" aria-label="Students">${listHtml()}</nav><main class="main" id="main">${st.page==='tasks'?mainTasks():r?(st.tab==='record'?mainRecord(r):mainFacts(r)):''}</main>`)}
-  const d=$('#drawer');let opened=false,closed=false;if(st.mail){if(d.dataset.key!==st.mail.key){d.innerHTML=drawerHtml();d.dataset.key=st.mail.key;opened=true}}else{closed=!!d.dataset.key;d.innerHTML='';d.dataset.key=''}
-  $('#app').inert=!!st.mail;
-  $('#toast').innerHTML=toastHtml();
-  const T=taskData(),items=[...Object.entries(T.gr).map(([id,a])=>`${a.length} ${titleOf(R.items[id])} submissions need grading`),...(T.c?[`${short(T.c.item.title)}: ${T.c.low} of ${T.c.took} students scored below 50%`]:[])];
-  $('#bellbox').innerHTML=`<button type="button" class="bellb" data-do="bell" aria-label="Notifications, ${items.length}" aria-expanded="${!!st.bell}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>${items.length?`<span class="badge">${items.length}</span>`:''}</button>${st.bell?`<div class="bmenu" role="menu"><div class="bmh">Notifications</div>${items.map(t=>`<a href="#tasks" role="menuitem" data-go="tasks" class="bmi"><span class="bdot"></span>${esc(t)}</a>`).join('')||'<div class="bmi muted">No notifications.</div>'}<div class="bmf">Demo: these come from the data. Nothing is sent.</div></div>`:''}`;
-  if(opened)setTimeout(()=>{const x=$('#mailbody');x&&x.focus()},0);
-  else if(closed&&st.ret){const k=st.ret;st.ret=null;restoreFocus(k)}
-  else if(fk&&!st.mail)restoreFocus(fk)}
-function focusKey(el){if(!el||el===document.body)return null;const a=['data-open','data-go','data-do','data-t','data-k','data-g'].map(n=>el.getAttribute&&el.getAttribute(n)||'').join('|');return a.replace(/\|/g,'')?el.tagName+'|'+a:null}
-function restoreFocus(k){for(const el of document.querySelectorAll('[data-open],[data-go],[data-do]'))if(focusKey(el)===k&&el.offsetParent!==null){el.focus({preventScroll:true});return}}
-// ---------- navigation: every view has its own #name, so the browser Back button works ----------
-function base(){return st.view==='tab'?'tab-'+st.tabName:st.view==='all'?(st.allBy==='group'?'all-group':'all'):st.page==='tasks'?'tasks':(st.sel||'').toLowerCase()+(st.tab==='record'?'-record':'')}
-function go(h){if(location.hash.slice(1)===h)route();else location.hash=h}
-let mailFromClick=false;
-function openMail(key){mailFromClick=true;st.toast=null;st.ret=focusKey(document.activeElement);go(key)}
-function closeMail(){if(mailFromClick){mailFromClick=false;history.back()}else go(base())}
-function route(){const h=location.hash.slice(1).toLowerCase();let m;
-  st.bell=h==='bell';
-  if(h==='bell'){render();return}
-  if((m=h.match(/^tab-(\w+)$/))&&TABS.some(x=>x[0]===m[1]&&x[0]!=='help')){st.view='tab';st.tabName=m[1];st.mail=null}
-  else if(h==='all'||h==='all-group'){st.view='all';st.allBy=h==='all-group'?'group':'flag';st.mail=null}
-  else if(h==='tasks'){st.view='help';st.page='tasks';st.mail=null}
-  else if((m=h.match(/^(s\d{3})(?:-(record|mail-student|mail-ta))?$/))&&S[m[1].toUpperCase()]){const id=m[1].toUpperCase();
-    if(id!==st.sel||!m[2]||m[2]==='record'){st.sel=id;st.tab=m[2]==='record'?'record':(id===st.sel&&m[2]?st.tab:'sum')}
-    st.view='help';st.page='student';const r=S[id];
-    if(m[2]==='mail-student'&&live(r).length)st.mail={key:h,e:draftStudent(r)};
-    else if(m[2]==='mail-ta'&&live(r).length)st.mail={key:h,e:groupMail(r.st.group_id)};
-    else st.mail=null}
-  else if((m=h.match(/^(g\d)-mail$/))&&G[m[1].toUpperCase()]&&(nowByGroup(m[1].toUpperCase()).length||watchByGroup(m[1].toUpperCase()).length)){st.view='help';st.mail={key:h,e:groupMail(m[1].toUpperCase())}}
-  else if(h==='quiz-mail'&&R.classLow.Q4){st.view='help';st.page='tasks';st.mail={key:h,e:draftQuiz()}}
-  else{st.view='help';st.page='student';st.tab='sum';st.mail=null;if(!S[st.sel])st.sel=(inLevel('now')[0]||flagged[0]||{st:{}}).st.id}
-  render();
-  // phone layout: the list is above the student page, so after a tap on a student, scroll to that page (not to the top)
-  const mainEl=$('#main');if(!st.mail&&!st.keepScroll){if(routed&&narrow()&&st.view==='help'&&st.page==='student'&&mainEl)mainEl.scrollIntoView();else window.scrollTo(0,0)}
-  st.keepScroll=false;routed=true}
-let routed=false;const narrow=()=>window.matchMedia('(max-width: 899px)').matches;
-window.addEventListener('hashchange',route);
-document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&st.mail){closeMail();return}
-  if(e.key==='Escape'&&st.bell){st.bell=false;render();const b=$('.bellb');b&&b.focus();return}
-  if(e.key==='Tab'&&st.mail){const f=[...document.querySelectorAll('.drawer button,.drawer input,.drawer textarea')];if(!f.length)return;const a=f[0],z=f[f.length-1];
-    if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
-document.addEventListener('input',e=>{if(!st.mail)return;if(e.target.id==='mailbody'){st.mail.e.body=e.target.value;$('#mailerr').textContent=''}if(e.target.id==='mailsub')st.mail.e.subject=e.target.value});
-document.addEventListener('click',ev=>{
-  if(st.bell&&!ev.target.closest('#bellbox')){st.bell=false;render()}
-  const gEl=ev.target.closest('[data-go]');if(gEl){ev.preventDefault();if(gEl.closest('.toast'))st.toast=null;st.bell=false;go(gEl.dataset.go);return}
-  const o=ev.target.closest('[data-open]');if(o){ev.preventDefault();go(o.dataset.open.toLowerCase());return}
-  const d=ev.target.closest('[data-do]');if(!d)return;ev.preventDefault();const k=d.dataset.do,r=S[st.sel];
-  if(k==='wrong'){const key=st.sel+d.dataset.t,was=level(r);st.wrong[key]=!st.wrong[key];const lv=level(r),nm=first(r.st.name),where=lv==='now'?'Needs help now':lv==='watch'?'To watch':'All flags marked wrong';
-    st.toast=st.wrong[key]?{kind:'wrong',msg:`"${LAB[d.dataset.t]}" marked wrong for ${nm}.`,sub:lv===was?`${nm} stays in "${where}".`:`${nm} moved to "${where}".`,undo:{t:'wrong',key}}:{kind:'info',msg:`"${LAB[d.dataset.t]}" is a flag again for ${nm}.`,sub:`${nm} is in "${where}".`};
-    st.keepScroll=true;render()}
-  else if(k==='undo'){const u=st.toast&&st.toast.undo;if(!u)return;
-    if(u.t==='wrong'){st.wrong[u.key]=false;st.toast={kind:'info',msg:'Undone. The flag is back.'}}
-    else{u.ids.forEach(i=>{st.contact[i]=u.prevC[i];st.wrote[i]=u.prevW[i];st.asked[i]=u.prevA[i]});if(u.quiz)st.quizSent=false;st.toast={kind:'info',msg:'Undone. The email is marked as not sent.'}}
-    render();const c=$('.toast .x');c&&c.focus()}
-  else if(k==='quizmail')openMail('quiz-mail');
-  else if(k==='gmail')openMail(d.dataset.g.toLowerCase()+'-mail');
-  else if(k==='draft')openMail(st.sel.toLowerCase()+'-mail-'+(d.dataset.k==='student'?'student':'ta'));
-  else if(k==='bell'){st.bell=!st.bell;render()}
-  else if(k==='close')closeMail();
-  else if(k==='stuout'||k==='stuin'){const i=d.dataset.i,o=st.mail.e.out.filter(x=>x!==i);if(k==='stuout')o.push(i);retaMail(o);$('#drawer').innerHTML=drawerHtml();const b=document.querySelector(`.drawer [data-i="${i}"]`)||document.querySelector('.drawer .schx:not([disabled])');b&&b.focus()}
-  else if(k==='toastx'){st.toast=null;render()}
-  else if(k==='sent'){const e=st.mail.e;if(!$('#mailbody').value.trim()){$('#mailerr').textContent='The message is empty. Write a message first.';$('#mailbody').focus();return}
-    const prevC={},prevW={},prevA={};e.ids.forEach(i=>{prevC[i]=st.contact[i];prevW[i]=st.wrote[i];prevA[i]=st.asked[i];if(e.kind==='student'){st.contact[i]=true;st.wrote[i]=true}if(e.kind==='ta')st.asked[i]=e.ta});if(e.kind==='quiz')st.quizSent=true;
-    const stays=e.kind==='student'?`${first(S[e.ids[0]].st.name)} stays on the list, because the facts did not change.`:e.kind==='ta'?(()=>{const d=e.ids.map(i=>S[i]).filter(r=>level(r)==='now'&&isDone(r)&&!contacted(r)).map(r=>first(r.st.name)),o=e.ids.map(i=>S[i]).filter(r=>level(r)==='now'&&!isDone(r)).map(r=>first(r.st.name));return (d.length?`For ${join(d)}, this was the suggested action, so it is done. `:'')+(o.length?`${join(o)} still ${o.length>1?'need':'needs'} an email from you.`:'')})():'';
-    st.toast={kind:'sent',label:e.sentLabel,stays,undo:{t:'sent',ids:e.ids,prevC,prevW,prevA,quiz:e.kind==='quiz'}};closeMail()}
-});
-// ---------- start ----------
-$('#sub').textContent=`· Data ${new Date(D.as_of).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`;
-$('#ttl').textContent=D.course.code+' '+D.course.title;
-// signed-in teacher, from course.json (like the profile at the top right in Moodle and Google Classroom). No account menu: not built.
-{const t=D.course.teacher;$('#me').innerHTML=`<span class="av meav" aria-hidden="true">${ini(t.name)}</span><span class="mename"><b>${esc(t.name)}</b><span>${esc(t.role.split(',')[0])}</span></span>`;$('#me').setAttribute('aria-label','Signed in as '+t.name)}
-$('#partial').remove();
-st.sel=(inLevel('now')[0]||flagged[0]||{st:{}}).st.id;st.tab='sum';
-route();
+ document.body.classList.toggle('v7',view!=='review');top7();
+ if(view==='page')return planPage();
+ if(view==='students')return students();
+ const rows=queue(),r=get(selected),c=Object.values(A.classLow)[0],p=pending();
+ const list=(title,rs)=>rs.length?`<div class="section row">${title} <span>${rs.length}</span></div>`+rs.map(x=>btn('select:'+id(x),av(x)+`<span class="grow"><b>${x.st.name}</b><small>${state.done[id(x)]||reason(x)}</small></span>`+(state.done[id(x)]?icon('check'):icon('arrow')),'item '+(x===r?'active':''))).join(''):'';
+ const active=rows.filter(x=>!state.done[id(x)]);
+ $('#app').innerHTML=`<div class="heading row"><h1>Weekly review</h1><span class="week">Week ${D.current_week} of ${D.course.weeks_in_term}</span><span class="spacer"></span>${btn('rules',icon('info')+' How it works','plain')}${btn('all',icon('users')+' All students ('+A.rows.length+')')}</div>
+ <div class="insights">${c?btn('quiz',`<span class="symbol">${icon('quiz')}</span><span><b>${short(c.item.title)} · ${c.item.title.split(' - ')[1]}</b><small>${c.low} of ${c.took} scored below 50% · Class-wide issue</small></span><span class="link">${state.quiz?'TA draft sent':'Review quiz'} ${icon('arrow')}</span>`,'strip'):''}
+ ${btn('grades',`<span class="symbol mint">${icon('grade')}</span><span><b>${p.length} submissions to grade</b><small>${short(p[0].toGrade[0].title)} · Submitted, awaiting your grade</small></span><span class="link">View queue ${icon('arrow')}</span>`,'strip')}</div>
+ <div class="layout"><aside><div class="row sidehead"><h2>Student queue</h2><span class="spacer"></span>${rows.filter(x=>state.done[id(x)]).length} of ${rows.length} done</div>
+ ${list('Needs attention',active.filter(x=>risk(x)!=='Watch'))}${list('Monitor',active.filter(x=>risk(x)==='Watch'))}${list('Done',rows.filter(x=>state.done[id(x)]))}
+ ${!active.length?'<p>Nothing left to review.</p>':''}
+ <div class="sidefoot">${btn('batch',icon('users')+' Coordinate with TAs','plain')}</div></aside>
+ <article>${detail(r)}</article></div><footer class="row">Course snapshot · Week 8 is still in progress<span class="spacer"></span>${btn('history','Activity log','plain')}${btn('reset','Reset demo','plain')}</footer>`;
 }
+function detail(r){
+ const g=group(r),p=action(r),k=id(r),level=risk(r),done=state.done[k],graded=state.grades[k];
+ let main=p.kind,why=p.why,title=p.title;
+ if(main==='grade'&&graded){main='student';title='Offer office hours to '+first(r);why='You reviewed the submission. Ask how the midterm went and offer a meeting.'}
+ const ct={student:'Email '+first(r),ta:'Email TA',grade:'Review submission',watch:'Schedule check-in'};
+ const button=(a,cls)=>btn(a+':'+k,icon(a==='watch'?'calendar':a==='grade'?'grade':'mail')+ct[a],cls);
+ return `<div class="row profile">${av(r)}<div><div class="row"><h2>${r.st.name}</h2><span class="badge ${level}">${level}</span></div><small>${k} · ${g.name} · TA ${g.ta} · Last active ${date(r.st.last_active_at)}</small></div><span class="spacer"></span>${btn('record:'+k,'Full record '+icon('right'),'plain link')}</div>
+ ${done?`<div class="callout row">${icon('check')}<b>${done}</b><span class="spacer"></span>${btn('reopen:'+k,'Reopen')}</div>`:level==='Clear'?'<div class="callout">No active signals. You can restore dismissed signals below.</div>':`
+ <div class="callout"><div class="cap row">${icon('target')} Suggested action</div><h2>${title}</h2><p>${why}</p>
+ <div class="row buttons">${button(main,'primary')}${button(main==='student'?'ta':'student','')}${main==='grade'?btn('grades','Grading queue','plain'):''}</div></div>`}
+ <div class="row evidence"><h3>Student evidence</h3><span class="spacer"></span>${r.facts.length?btn('signals:'+k,icon('edit')+' Review signals','plain'):''}</div>
+ <div class="egrid"><div class="panel">${chart(r)}</div><div class="panel"><b>Coursework</b>
+ ${r.missing.map(i=>`<div class="stat">${short(i.title)}<span class="red">Missed · ${date(i.due_at)}</span></div>`).join('')}
+ ${r.mid?`<div class="stat">Midterm<span>${pct(r.mid.p)}</span></div>`:''}
+ ${r.toGrade.map(i=>`<div class="stat">${short(i.title)}<span>Awaiting grade</span></div>`).join('')}
+ ${!r.missing.length?'<p>No missed deadlines</p>':''}</div></div>`;
+}
+function chart(r){
+ const pts=Array.from({length:A.full},(_,i)=>r.act[i+1]),max=Math.max(100,...pts),x=i=>12+i*46,y=v=>84-v/max*69;
+ const line=pts.map((v,i)=>v==null?'':(i&&pts[i-1]!=null?'L':'M')+x(i)+' '+y(v)).join(' ');
+ return `<b>Online activity</b><small>Minutes per week · Completed weeks</small>
+ <svg class="chart" viewBox="0 0 300 112" role="img" aria-label="${pts.map((v,i)=>'Week '+(i+1)+': '+(v??'no data')).join(', ')}">
+ <defs><linearGradient id="area" x2="0" y2="1"><stop stop-color="#7563ef" stop-opacity=".24"/><stop offset="1" stop-color="#7563ef" stop-opacity=".015"/></linearGradient></defs>
+ ${[16,50,84].map(y=>`<path d="M12 ${y}H288" stroke="#e5e7f0" stroke-dasharray="3 3"/>`).join('')}
+ ${pts.includes(undefined)?'':`<path d="${line}L288 84H12Z" fill="url(#area)"/>`}
+ <path d="${line}" fill="none" stroke="#6454d9" stroke-width="2.5" stroke-linejoin="round"/>
+ ${pts.map((v,i)=>`${v==null?'':`<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="#6454d9" stroke="white" stroke-width="1.5"><title>${v} min</title></circle><text x="${x(i)}" y="${y(v)-7}" font-size="10" text-anchor="middle" fill="#5144ac">${v}</text>`}<text x="${x(i)}" y="105" text-anchor="middle" fill="#606778" font-size="11">W${i+1}</text>`).join('')}</svg>
+ <small>${pts.slice(-2).every(v=>v===0)?'0 min in weeks 6–7':r.avgLate!=null?r.avgLate+' min/week in W5–7':'Partial history'} · ${r.avgEarly??'—'} min/week in W1–4</small>`;
+}
+function show(title,html){
+ modal.innerHTML=`<div class="row"><h2 id="dialogTitle">${title}</h2><span class="spacer"></span><button class="plain" aria-label="Close" data-act="close">${icon('close')}</button></div>`+html;
+ if(!modal.open)modal.showModal();
+ modal.scrollTop=0;modal.querySelector('button').focus();
+}
+function save(message,fn){
+ backup=JSON.stringify(state);fn();commit(message);
+}
+function commit(message){
+ try{localStorage.setItem(storageKey,JSON.stringify(state))}catch{message+=' · Session only'}
+ modal.close();render();
+ $('#notice').innerHTML=message+(backup?btn('undo','Undo','plain'):'')+btn('dismiss','Dismiss','plain');
+}
+function record(r){
+ show(r.st.name,`<p>${id(r)} · ${group(r).name} · ${r.st.status} · Joined ${date(r.st.enrolled_on)}</p>
+ <p>${r.st.email} · Next lab ${action(r).lab.label}</p>
+ ${D.items.map(i=>{
+ const rows=r.byItem[i.id]||[],best=rows.filter(s=>s.status==='graded').sort((a,b)=>b.score-a.score)[0];
+ const value=best?[best.score+'/'+i.max_points,rows.length>1?'best of '+rows.length:'',best.late_days?'late penalty included':'',best.extension_until?'extension to '+date(best.extension_until):'',best.score>i.max_points?'bonus':''].filter(Boolean).join(' · '):rows.some(s=>s.status==='submitted')?'Submitted · awaiting grade':rows.some(s=>s.status==='excused')?'Excused':r.missing.includes(i)?'Missing':i.due_at>D.as_of?'Upcoming':'—';
+ return `<div class="stat">${short(i.title)}${i.counts_toward_grade?'':' (ungraded)'}<span>${value}</span></div>`
+ }).join('')}<p>Online minutes by week</p>${Object.entries(r.act).map(([w,v])=>'W'+w+' · '+v).join(' / ')}
+ <div class="buttons row">${r.facts.length?btn('open:'+id(r),'Review student','primary'):''}${btn('all','All students')}</div>`);
+}
+let recipients,sendLabel;
+function draft(kind,rows){
+ const r=rows[0],g=r&&group(r),c=Object.values(A.classLow)[0];
+ recipients=rows;
+ const to=kind==='quiz'?D.course.groups.map(g=>g.ta).join(' & '):kind==='student'?r.st.email:g.ta;
+ const subject=kind==='quiz'?'Review '+short(c.item.title):kind==='student'?'Checking in':'Student follow-up · '+g.name;
+ sendLabel=kind==='student'?'Emailed student':'Asked '+to+' to follow up';
+ const body=kind==='quiz'?`Hi Petar and Selin,\n\n${c.low} of ${c.took} students scored below 50% on ${c.item.title}. Could we review the questions and how we covered the topic in labs this week?\n\nThanks,\nMila`:kind==='student'?action(r).body:
+ `Hi ${g.ta.split(' ')[0]},\n\n${action(r).lab.days>2?'Could you contact the following before Friday? The next lab is '+action(r).lab.label+'.':'Could you check in with the following at the lab '+action(r).lab.label+'?'}\n\n${rows.map(x=>x.st.name+' — '+reason(x)).join('\n')}\n\nPlease ask what support would help and let me know how it goes.\n\nThanks,\nMila`;
+ show('Email draft',`<p>To · ${to}</p><label>Subject<input value="DA101 · ${subject}" required></label><label>Message<textarea rows="11" required></textarea></label><small>Simulation only. No email leaves this device.</small><div class="buttons row">${btn('send',icon('send')+' Simulate send','primary')}${btn('close','Cancel')}</div>`);
+ $('textarea').value=body;
+}
+function handle(a,k,x){
+ const r=get(k),c=Object.values(A.classLow)[0];
+ switch(a){
+ case 'close':modal.close();break;
+ case 'dismiss':$('#notice').innerHTML='';break;
+ case 'open':{modal.close();view='students';const r=get(k);if(tab!=='everyone'&&bucket(r)!==tab)tab=bucket(r);pan=k;render();$('#pan7t')?.focus({preventScroll:true});break}
+ case 'select':
+ selected=k;view='review';pan=null;modal.close();render();$('.active')?.focus({preventScroll:true});
+ if(innerWidth<=800)$('article').scrollIntoView();break;
+ case 'record':record(r);break;
+ case 'all':modal.close();view='students';tab='everyone';pan=null;render();window.scrollTo(0,0);$('#seg7 .on')?.focus();break;
+ case 'page':view='page';page7=k;pan=null;bell=false;modal.close();render();window.scrollTo(0,0);$('.tb7.on')?.focus();break;
+ case 'list':view='students';pan=null;modal.close();render();window.scrollTo(0,0);break;
+ case 'bell':bell=!bell;top7();break;
+ case 'home':view='review';pan=null;render();window.scrollTo(0,0);break;
+ case 'tab':if(['watch','noflag','left'].includes(k)){tab='everyone';flt=k}else{if(k!==tab)flt='';tab=k}render();$('#seg7 .on')?.focus();break;
+ case 'row':{if(pan===k)break;const first=!pan;pan=k;render();
+  document.querySelector('#pan7 .dw-body').scrollTop=0;
+  document.querySelector('.t8 tr.sel7')?.scrollIntoView({block:'nearest'});
+  if(first)$('#pan7t')?.focus({preventScroll:true});
+  else if(x==='navp'||x==='navn'){const b=[...document.querySelectorAll('#pan7 .dw-nav')].find(e=>!e.disabled&&e.getAttribute('aria-label')?.startsWith(x==='navp'?'Previous':'Next'));(b||$('#pan7t'))?.focus({preventScroll:true})}
+  else document.querySelector('.nm8[data-act="row:'+k+'"]')?.focus({preventScroll:true});
+  break}
+ case 'panx':{const was=pan,el=$('#pan7');if(!was||closing)break;
+  const done=()=>{closing=false;pan=null;render();document.querySelector('.nm8[data-act="row:'+was+'"]')?.focus({preventScroll:true})};
+  if(el&&!matchMedia('(prefers-reduced-motion: reduce)').matches){closing=true;el.classList.add('out');el.addEventListener('animationend',done,{once:true});setTimeout(()=>closing&&done(),400)}else done();break}
+ case 'more':{const p=document.getElementById('nt-'+k+'-'+x),b=document.querySelector(`[data-act="more:${k}:${x}"]`);if(p&&b){const o=p.classList.toggle('open');b.textContent=o?'Show less':'Show more';b.setAttribute('aria-expanded',o)}break}
+ case 'hide':save(state.hide[k+x]?'Signal restored':'Signal dismissed',()=>{state.hide[k+x]=!state.hide[k+x];delete state.done[k]});break;
+ case 'rules':show('How students are prioritised',`<p>31 active students are checked. These rules suggest where to look first. They do not predict failure.</p>
+ <b>Urgent</b><p>A missed exam or final project, or missed work alongside two full weeks with zero activity.</p>
+ <b>High priority</b><p>Two independent signals across missed work, grades and online activity. One signal goes to Monitor.</p>
+ <b>What counts?</b><ul><li>One missed assignment or two missed quizzes. The lowest quiz is dropped.</li><li>Midterm below 50% or two low quizzes, using the best attempt. If more than half of at least ten graded students score below 50%, review the quiz separately.</li><li>Two weeks at zero, a drop of over 50% from weeks 1–4 to 5–7, or consistently below half the class median (${A.classMedian/2} min). Activity alone never establishes academic difficulty.</li></ul>
+ <p>Week 8 is incomplete. Excused, ungraded and practice work never count as low scores. Verify the record and dismiss irrelevant signals.</p>`);break;
+ case 'signals':show('Review signals',`<p>Keep the signals relevant to ${first(r)}. Unchecking one changes the recommendation without editing the course record.</p>`+r.facts.map(f=>`<label class="choice"><input type="checkbox" value="${f.type}" ${live(r).includes(f)?'checked':''}>${labels[f.type]}</label>`).join('')+btn('apply:'+k,'Update priority','primary'));break;
+ case 'apply':save('Priority updated',()=>{modal.querySelectorAll('input').forEach(el=>state.hide[k+el.value]=!el.checked);delete state.done[k]});break;
+ case 'quiz':show(c.item.title,`<h1>${pct(c.low/c.took)} below 50%</h1><p>${c.low} of ${c.took} graded students scored below half marks on their best attempt. ${c.none.length} active students have no grade for this quiz.</p><p>This pattern may reflect the topic or question design. Low scores here are excluded from individual alerts. Missed submissions still count.</p>${state.quiz?'<p>Both TAs contacted · simulated</p>':btn('quizdraft','Email both TAs','primary')}`);break;
+ case 'quizdraft':draft('quiz',[]);break;
+ case 'grades':show('Grading queue','<p>These submissions are past the deadline and waiting for your grade. They do not count as missed work.</p>'+pending().map(x=>btn('grade:'+id(x),x.st.name+'<span>'+(state.grades[id(x)]?'Reviewed':'Review →')+'</span>','line')).join(''));break;
+ case 'grade':{
+ const it=r.toGrade[0],s=r.byItem[it.id].find(x=>x.status==='submitted');
+ show(it.title,`<p>${r.st.name} · ${k}</p><div class="stat">Due <span>${date(it.due_at)}</span></div><div class="stat">Submitted <span>${date(s.submitted_at)}</span></div><p>Grade the work in your gradebook. This snapshot contains submission metadata only. Marking it reviewed here does not assign a grade.</p>${btn('reviewed:'+k,'Mark reviewed','primary')}`);break}
+ case 'reviewed':save('Submission reviewed',()=>state.grades[k]=true);break;
+ case 'batch':show('Coordinate with TAs',D.course.groups.map(g=>{
+ const rs=queue().filter(x=>group(x)===g&&!state.done[id(x)]);
+ return `<section><b>${g.ta} · ${g.name}</b><small>Next lab ${nextLab(g,D.as_of).label}</small>${rs.map(x=>`<label class="choice"><input name="${g.id}" type="checkbox" value="${id(x)}" ${risk(x)==='Watch'?'':'checked'}>${x.st.name} · ${risk(x)}</label>`).join('')}${rs.length?btn('group:'+g.id,'Draft email'):'No open follow-ups'}</section>`
+ }).join(''));break;
+ case 'group':{
+ const boxes=[...modal.querySelectorAll('input[name="'+k+'"]')],rows=boxes.filter(x=>x.checked).map(x=>get(x.value));
+ if(rows.length)draft('ta',rows);else{boxes[0].setCustomValidity('Select a student');boxes[0].reportValidity();boxes[0].setCustomValidity('')}break}
+ case 'student':case 'ta':draft(a,[r]);break;
+ case 'send':if([...modal.querySelectorAll('input,textarea')].every(el=>{el.setCustomValidity(el.value.trim()?'':'Enter text');return el.reportValidity()}))save('Email sent · simulation',()=>{if(!recipients.length)state.quiz=true;recipients.forEach(x=>state.done[id(x)]=sendLabel)});break;
+ case 'watch':save('Check-in scheduled · demo',()=>state.done[k]='Check in Mon, 2 Nov');break;
+ case 'reopen':save('Reopened',()=>delete state.done[k]);break;
+ case 'history':show('Activity log','<p>Current demo actions on this device</p>'+ (Object.entries(state.done).map(([key,v])=>btn('open:'+key,get(key).st.name+'<span>'+v+'</span>','line')).join('')+Object.keys(state.grades).map(key=>'<p>'+get(key).st.name+' · Submission reviewed</p>').join('')+(state.quiz?'<p>Quiz review sent to both TAs</p>':'')||'No actions yet.'));break;
+ case 'reset':show('Reset this demo?','<p>Clear simulated actions and dismissed signals for this snapshot.</p>'+btn('confirm','Reset demo','primary'));break;
+ case 'confirm':save('Demo reset',()=>{state={done:{},hide:{},grades:{},quiz:false};selected=id(queue()[0])});break;
+ case 'undo':if(backup){state=JSON.parse(backup);backup=null;commit('Change undone')}break;
+ }
+}
+document.addEventListener('click',e=>{if(bell&&!e.target.closest('#bell7')){bell=false;top7()}const b=e.target.closest('[data-act]');if(b){if(b.closest('.menu7')){bell=false;top7()}handle(...b.dataset.act.split(':'))}});
+document.addEventListener('submit',e=>{const f=e.target.closest('.nt9-f');if(!f)return;e.preventDefault();const t=f.querySelector('textarea').value.trim();if(!t)return;const k=f.dataset.note;save('Note added',()=>{state.notes=state.notes||{};(state.notes[k]=state.notes[k]||[]).push({by:'me',on:D.as_of.slice(0,10),text:t})});setTimeout(()=>$('.nt9-l li:last-child')?.scrollIntoView({block:'nearest'}),50)});
+document.addEventListener('input',e=>{if(e.target.id==='nt9-in'){const t=e.target;t.style.height='auto';t.style.height=Math.min(t.scrollHeight,160)+'px';t.form.querySelector('.nt9-s').disabled=!t.value.trim();t.form.classList.toggle('on',!!t.value.trim())}if(e.target.id==='q7'){q=e.target.value;refresh7()}});
+document.addEventListener('change',e=>{if(e.target.id==='g7'){grp=e.target.value;refresh7()}if(e.target.id==='f7'){flt=e.target.value;refresh7()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&view==='students'&&pan&&!modal.open)handle('panx')});
+if(window.snapshot)start(window.snapshot);
+else fetch('course.json').then(r=>r.json()).then(start).catch(()=>$('#app').textContent='Open DA101-v2.html for the offline version.');

@@ -1,1 +1,7 @@
 .DS_Store
+_tmp*/
+DA101-v2-backup-*/
+.env
+.env.*
+node_modules/
+preview.png

@@ -104,3 +104,31 @@ test('gone quiet and always low online', () => {
   assert.deepStrictEqual(types(A, 'T0'), ['quiet']);
   assert.deepStrictEqual(types(A, 'T1'), ['lowact']);
 });
+
+const {priority,plan,nextLab}=require('../logic');
+test('a missed midterm alone is urgent',()=>{
+ const D=mini();add(D,'T0','M1','missing');
+ assert.equal(priority(row(analyse(D),'T0').facts),'Urgent');
+});
+test('two activity measures count as one signal',()=>{
+ assert.equal(priority([{type:'quiet',zero:true},{type:'lowact'}]),'Watch');
+});
+test('Wednesday snapshot uses future labs',()=>{
+ assert.deepEqual(course.course.groups.map(g=>nextLab(g,course.as_of).days),[6,1]);
+});
+test('suggestions reflect different situations and avoid promising extensions',()=>{
+ const a=analyse(course);
+ for(const [key,kind] of Object.entries({S010:'student',S013:'student',S015:'student',S027:'watch',S032:'student'})){
+  const r=row(a,key),p=plan(r,r.facts,course.course.groups.find(g=>g.id===r.st.group_id),course.as_of);
+  assert.equal(p.kind,kind);assert.doesNotMatch(p.body,/extension/i);
+ }
+});
+test('all students who need help now get the same kind of action',()=>{
+ const a=analyse(course),urgent=a.rows.filter(r=>['Urgent','High'].includes(priority(r.facts)));
+ assert.ok(urgent.length>=4);
+ const ps=urgent.map(r=>plan(r,r.facts,course.course.groups.find(g=>g.id===r.st.group_id),course.as_of));
+ for(const p of ps){assert.equal(p.kind,'student');assert.match(p.title,/^Contact \w+ today$/)}
+});
+test('only six overdue submissions need grading',()=>{
+ assert.equal(analyse(course).rows.flatMap(r=>r.toGrade).length,6);
+});

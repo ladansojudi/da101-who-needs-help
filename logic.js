@@ -2,7 +2,6 @@
 // "from brief" = written in the task or its data README.
 // "our assumption" = our own choice, not tested with a real teacher.
 // The brief gives no rule for "needs help", so every flag rule below is our assumption.
-// D-numbers point to our project decision log (not part of this repo).
 const LIMIT = 0.5; // half = the pass mark (from brief); using it as the limit is our choice
 const FLAG_ORDER = ['handin', 'quiet', 'low', 'lowact']; // strongest first (our assumption)
 const short = t => t.split(' - ')[0];
@@ -80,10 +79,60 @@ function analyse(D){
   }
   return {rows,classMedian,items,classLow,full,bestPct};
 }
-// How urgent (our assumption): 2 or more flags = "needs help now", 1 = "to watch".
-// liveCount is the number of flags the teacher did not mark as wrong.
-function levelOf(r,liveCount){return r.withdrawn?'':liveCount>=2?'now':liveCount===1?'watch':r.facts.length?'none':''}
-// Order in the list (our assumption): no activity first, then more flags, then more missing work, then id.
-function urgencyOf(r,liveFacts){return [liveFacts.some(f=>f.type==='quiet'&&f.zero)?0:1,-liveFacts.length,-r.missing.length,r.st.id]}
-function compareUrgency(x,y){for(let i=0;i<4;i++){if(x[i]<y[i])return-1;if(x[i]>y[i])return 1}return 0}
-if(typeof module!=='undefined')module.exports={analyse,short,levelOf,urgencyOf,compareUrgency,LIMIT};
+// One high-impact deadline can outweigh several weak activity signals.
+function priority(facts) {
+  const missed = facts.find(f=>f.type==='handin')?.items || [];
+  if(missed.some(i=>['exam','project'].includes(i.category)) ||
+    (missed.length && facts.some(f=>f.zero))) return 'Urgent';
+  const signals = new Set(facts.map(f=>['quiet','lowact'].includes(f.type)?'activity':f.type));
+  return signals.size>=2?'High':signals.size?'Watch':'Clear';
+}
+function levelOf(r,count){
+  const p=priority(r.facts.slice(0,count));
+  return p==='Clear'?'':p==='Watch'?'watch':'now';
+}
+function nextLab(group,asOf){
+  const [day,time]=group.lab.split(' ');
+  const date=new Date(asOf+'Z');
+  let days=(['Sundays','Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays'].indexOf(day)-date.getUTCDay()+7)%7;
+  if(!days && time<=asOf.slice(11,16))days=7;
+  date.setUTCDate(date.getUTCDate()+days);
+  const when=days===0?'today':days===1?'tomorrow':date.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
+  return {days,when,time,label:when+' at '+time};
+}
+function plan(r, facts, group, asOf){
+  const name=r.st.name.split(' ')[0], ta=group.ta.split(' ')[0], lab=nextLab(group,asOf);
+  const risk=priority(facts), hand=facts.find(f=>f.type==='handin'),low=facts.find(f=>f.type==='low');
+  const exam=hand?.items.some(i=>i.category==='exam');
+  const quiet=facts.some(f=>f.zero);
+  const reason=[
+    exam?'you missed the midterm':hand?'some coursework is still missing':'',
+    quiet?'there has been no course activity for two full weeks':low?.mid?'your midterm score was '+Math.round(low.mid.p*100)+'%':low?'a few quizzes were difficult':''
+  ].filter(Boolean).join(' and ');
+  let title,why,kind='student',ask;
+  if(risk==='Urgent'||risk==='High'){
+    // Our assumption: every "Needs help now" student gets the same action box (same title, same buttons).
+    // Only the "why" line depends on the student's data. The lab date does not change the button.
+    title='Contact '+name+' today';
+    why=(risk==='Urgent'?(exam?'The missed midterm counts for 20% of the final grade. ':'There are missed deadlines and two weeks without activity. '):'There is more than one warning sign: '+(hand?'some coursework is missing':'')+(hand&&(low||quiet)?' and ':'')+(quiet?'no course activity for two full weeks':low?.mid?'the midterm score is '+Math.round(low.mid.p*100)+'%':low?'a few quizzes were difficult':'')+'. ')
+      +(r.toGrade.length?name+' has also submitted work that is not graded yet ('+short(r.toGrade[0].title)+'). ':'')
+      +'The next lab is '+lab.label+'.';
+    ask='Could you reply by Friday so we can discuss your options and make a plan for this week?';
+  }else if(risk==='Watch'){
+    title='Check again next week';kind='watch';
+    why='There is one signal to review. Check the next submission and the next full week of activity before escalating.';
+  }else if(r.toGrade.length){
+    title='Review '+short(r.toGrade[0].title)+' before reaching out';
+    why=name+' has already submitted the work. Grade it first, then offer office hours if support would help.';
+    kind='grade';
+  }else if(lab.days<=2){
+    title='Ask the TA to check in '+lab.when;kind='ta';
+    why='The next lab is '+lab.label+'. A brief conversation could help '+name+' choose what to work on first.';
+  }else{
+    title='Invite '+name+' to office hours';
+    why='Offer a one-to-one meeting to review recent results and agree on one achievable goal before the next lab.';
+  }
+  const body='Hi '+name+',\n\n'+(reason?'I noticed '+reason+'. How are things going?':'I wanted to check in. How is the course going for you?')+'\n\n'+(ask||'Would you like to meet during office hours this week? We can go through the material together and plan your next steps.')+'\n\nBest,\nMila';
+  return {title,why,kind,body,lab};
+}
+if(typeof module!=='undefined')module.exports={analyse,short,levelOf,priority,nextLab,plan};
