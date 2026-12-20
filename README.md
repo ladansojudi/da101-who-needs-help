@@ -41,7 +41,7 @@ Bottom right there are three buttons.
 From the brief:
 - The question, the 15 minutes, the 3 problems, the actions Mila can take.
 - Limits: one flow, no chatbot, no landing page, no login, no real messages.
-- The grading rules in data/README.md (best quiz attempt, late penalty already in the score, excused work is not missing, and so on).
+- The grading rules in src/data/grading-policy.md (best quiz attempt, late penalty already in the score, excused work is not missing, and so on).
 
 Our assumption (no teacher checked these):
 - What "falling behind" means. We use 4 signals: gone quiet, not handing in, low results, always low online.
@@ -65,7 +65,7 @@ Our assumption (no teacher checked these):
 
 ## Messy data: what we decided
 
-The data is messy on purpose. We did not clean it. Each odd case has a decision and a reason in the log.
+The data is messy on purpose. We did not clean it. Each odd case below has a decision and a reason.
 
 - Two students named Ana Jovanović: we always show ID and group.
 - Nemanja left on 5 Oct: never flagged. He is in "Left".

@@ -4,7 +4,7 @@ Short and honest. Some things were not written down, so some parts are missing. 
 
 ## Start
 
-The first prototype was made with Claude Code. This V2 folder is a second version. It reuses the data and the rules, and it has a new layout. Only a few notes of the first prototype are left. The original chat is not here, so we cannot check long prompts word for word.
+The first prototype was made with Claude Code. Then we made a second version (V2). It reuses the data and the rules, and it has a new layout. Only a few notes of the first prototype are left. The original chat is not here, so we cannot check long prompts word for word.
 
 ## Tools
 
@@ -13,7 +13,7 @@ The first prototype was made with Claude Code. This V2 folder is a second versio
 - **Codex**: the V2 rebuild (HTML, CSS, JavaScript, tests).
 - **Claude Duet**: three AI critics (Mila, an interviewer, a design mentor). The person pasted their answers by hand.
 - **ChatGPT**: one more review on 20 Dec. Its text is not in our files.
-- **Node** (`node --test`) for the 16 tests. **Playwright and Chrome** for browser checks in earlier rounds. **Headless Chrome** for screenshots.
+- **Vitest** for the 16 tests (the plain JavaScript version used `node --test`). **Playwright and Chrome** for browser checks in earlier rounds. **Headless Chrome** for screenshots.
 - **Canvas pages** for flows and screens. Web pages for desk research.
 
 ## Key prompts
@@ -59,7 +59,7 @@ Wrote the first drafts, the data checks, the rules, the code, the tests and the 
 
 ## Checks we did
 
-- Data: CSV and JSON compared with a script (no differences). Each odd case has a decision and a reason in the log.
+- Data: CSV and JSON compared with a script (no differences). Each odd case has a decision and a reason (see README, "Messy data").
 - Rules: 16 tests pass.
 - 20 Dec: we checked the 17 problems against the code and the data. Result: 13 solved, 3 partly solved, 1 not solved. We did this by reading code and running the rules. We did not test with a person.
 
