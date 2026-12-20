@@ -94,7 +94,12 @@ export function ReviewGuide({ onResearch }: { onResearch: () => void }) {
               const on = openGroups.includes(gi);
               return (
                 <Fragment key={group.t}>
-                  <button type="button" className="rvg" aria-expanded={on} onClick={() => setOpenGroups(on ? openGroups.filter((x) => x !== gi) : [...openGroups, gi])}>
+                  <button type="button" className="rvg" aria-expanded={on} onClick={(e) => {
+                    setOpenGroups(on ? openGroups.filter((x) => x !== gi) : [...openGroups, gi]);
+                    // on a small screen, keep the opened problems in view
+                    const button = e.currentTarget;
+                    if (!on) setTimeout(() => button.scrollIntoView({ block: 'center' }), 0);
+                  }}>
                     <span>{`${group.t.replace(/^\d+\. /, '')} (${group.items.length})`}</span>
                     <span className="rvc" aria-hidden="true">{on ? '−' : '+'}</span>
                   </button>
