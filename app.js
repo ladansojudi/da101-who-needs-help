@@ -292,7 +292,7 @@ function draft(kind,rows){
  const body=kind==='quiz'?`Hi Petar and Selin,\n\n${c.low} of ${c.took} students scored below 50% on ${c.item.title}. Could we review the questions and how we covered the topic in labs this week?\n\nThanks,\nMila`:kind==='student'?action(r).body:
  `Hi ${g.ta.split(' ')[0]},\n\n${action(r).lab.days>2?'Could you contact the following before Friday? The next lab is '+action(r).lab.label+'.':'Could you check in with the following at the lab '+action(r).lab.label+'?'}\n\n${rows.map(x=>x.st.name+' — '+reason(x)).join('\n')}\n\nPlease ask what support would help and let me know how it goes.\n\nThanks,\nMila`;
  show('Email draft',`<p>To · ${to}</p><label>Subject<input value="DA101 · ${subject}" required></label><label>Message<textarea rows="11" required></textarea></label><small>Simulation only. No email leaves this device.</small><div class="buttons row">${btn('send',icon('send')+' Simulate send','primary')}${btn('close','Cancel')}</div>`);
- $('textarea').value=body;
+ modal.querySelector('textarea').value=body;
 }
 function handle(a,k,x){
  const r=get(k),c=Object.values(A.classLow)[0];
