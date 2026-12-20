@@ -6,10 +6,17 @@ All data is made up (course DA101, week 8 of 14, snapshot Wed 28 Oct 2026, 10:00
 
 ## How to run
 
-1. Double-click **DA101-v2.html**. It opens in your browser. It works offline. No server, no login.
-2. Or run from source: `python3 -m http.server 8000`, then open http://localhost:8000.
-3. After you change a source file, run `node build.js`. It makes a new DA101-v2.html.
-4. Tests: `node --test` (needs Node 18 or newer). 16 tests pass.
+You need Node 20.19 or newer.
+
+```bash
+npm install
+npm run dev        # work on the app: http://localhost:5173
+npm run build      # type check, then one file: dist/index.html (opens offline with a double click)
+npm test           # 16 rule tests (Vitest)
+npm run test:e2e   # build, then click through the app in Google Chrome
+```
+
+The app is built with Vite, React and TypeScript. It was first built in plain JavaScript (git tag `v2-plain-js`) and then rebuilt in React with the same screens and rules.
 
 ## What you see
 
@@ -53,7 +60,7 @@ Our assumption (no teacher checked these):
 - **TA notes are demo text.** The notes for Nour and Ivan in the side panel are not in course.json.
 - **The reason note is not built.** You can mark a flag as wrong or right, but you cannot write why.
 - **No screen for weeks 9 to 14.** The data stops in week 8.
-- **We did not run the browser test (check.cjs) in the last change.** It needs Playwright. We did not look at the new Research menu on a real screen in a test run.
+- **Not checked by eye:** other browsers than Chrome, a real phone, and a screen reader.
 
 ## Messy data: what we decided
 
@@ -72,8 +79,16 @@ The data is messy on purpose. We did not clean it. Each odd case has a decision 
 
 ## Files
 
-- DA101-v2.html: the whole app in one file.
-- index.html, styles.css, app.js, logic.js (the rules), review.js (Review guide), research.js (Research), portraits.js: the source.
-- course.json: the data the app reads. data/README.md: the grading policy from the brief.
-- test/logic.test.js: the 16 tests.
-- PROCESS.md: how we worked with AI. CHANGES-20-dec.md: what changed today.
+```
+src/
+  app/          screen state and actions (store.ts)
+  components/   shared parts: header, buttons, avatars, footer, notice
+  features/     students (table), panel (drawer), dialogs, plan, review (guide), research
+  lib/          logic.ts (the flag rules), model.ts (what screens show), types, format
+  data/         course.json (unchanged), grading-policy.md, demo TA notes, portraits list
+  styles/       app.css
+tests/          unit/ (rules), e2e/ (browser check)
+docs/           change notes
+```
+
+PROCESS.md: how we worked with AI.

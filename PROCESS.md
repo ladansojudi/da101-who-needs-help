@@ -63,6 +63,17 @@ Wrote the first drafts, the data checks, the rules, the code, the tests and the 
 - Rules: 16 tests pass.
 - 20 Dec: we checked the 17 problems against the code and the data. Result: 13 solved, 3 partly solved, 1 not solved. We did this by reading code and running the rules. We did not test with a person.
 
+## The React rebuild
+
+The app was first built in plain JavaScript and then rebuilt in Vite, React and TypeScript (Claude Code). The plain version is kept under the git tag `v2-plain-js`.
+
+- **Why:** a clean folder structure, typed code and normal `npm` scripts, so the code can be read and changed safely.
+- **Kept:** the look, the rules, the data file and the 16 tests.
+- **How we checked:** a script opened the old and the new app side by side (87 screens at three widths), compared screenshots and visible text, and we looked at the differences.
+- **AI mistake found this way:** in the plain version, "Email student" and "Email TA" from the side panel opened an empty message, so "Simulate send" did not work. The code filled the first text box on the page, which was the note box. The browser test had not caught it. Fixed in the React version.
+- **Old browser test was out of date:** it still expected two buttons and texts that the app no longer had. We updated it and it passes.
+- **Left out:** an old "Weekly review" layout with a queue, "How it works", "Coordinate with TAs" and "Review signals" was still in the code, but no button led to it.
+
 ## What we could not do
 
 - No real teacher or student. AI critics are not user testing.
