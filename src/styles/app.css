@@ -678,9 +678,4 @@ dialog{border-radius:14px}
 .rvg{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:#1d1d1f;text-transform:none;letter-spacing:0;text-align:left;padding:9px 8px;border-radius:8px;cursor:pointer}.rvg:hover,.rvg:focus-visible{background:#f2f2f7}.rvc{color:#636366;font-size:16px;line-height:1}.rvg+.rvi{margin-left:6px;width:calc(100% - 6px)}
 /* 20 Dec: two buttons in the closed Review guide menu */
 .rvw .rvb+.rvb{margin-left:6px}
-/* The "Case study" menu, above its button. */
-.rvw{text-align:right}
-.rvw .rvp{text-align:left}
-.rvmenu{position:absolute;right:0;bottom:calc(100% + 8px);min-width:180px;padding:6px;background:#fff;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.16);text-align:left}
-.rvw .rvmenu button{display:block;width:100%;min-height:36px;padding:0 12px;border:0;border-radius:8px;background:none;color:var(--lab);font:inherit;font-weight:500;text-align:left;cursor:pointer}
-.rvw .rvmenu button:hover{background:var(--fill)}
+@media(max-width:420px){.rvw .rvb{padding:9px 12px}}

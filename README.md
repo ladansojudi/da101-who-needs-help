@@ -28,15 +28,13 @@ The app is built with Vite, React and TypeScript. It was first built in plain Ja
 - **Bell**: 6 Assignment 2 submissions still to grade. These are Mila's task, not missed work.
 - Send is a **simulation**. No real message is sent. Choices are saved only in your browser. "Reset demo" clears them.
 
-## The "Case study" menu (our addition, not part of Mila's screen)
+## Extra buttons (our addition, not part of Mila's screen)
 
-Bottom right there is one button, **Case study**. It opens:
+Bottom right there are three buttons.
 
-- **Research**: the 7 research pages (brief, role-play, data audit, desk research, test of "falling behind", AI critics).
 - **Review guide**: 17 problems in 5 groups. Each one shows the solution, the reason, and what is from the brief or our assumption. Each problem has a mark: Solved, Partly solved or Not solved. This is our own check in code and data. Not a test with a teacher.
+- **Research**: the 7 research pages (brief, role-play, data audit, desk research, test of "falling behind", AI critics).
 - **Reset demo**: clears the simulated actions.
-
-Press Esc to close it.
 
 ## From the brief, and our assumption
 
