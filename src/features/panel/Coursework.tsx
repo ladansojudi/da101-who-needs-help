@@ -10,7 +10,7 @@ export function Coursework({ row }: { row: Row }) {
     <section className="blk7">
       <details className="all8">
         <summary>
-          <span className="lb7" style={{ margin: 0 }}>All coursework <span>{items.length} items · best attempt</span></span>
+          <span className="lb7" style={{ margin: 0 }}>All coursework <span>{`${items.length} items · best attempt`}</span></span>
         </summary>
         <div className="dw-dl">
           {items.map((i) => {
@@ -22,7 +22,7 @@ export function Coursework({ row }: { row: Row }) {
                   {short(i.title)}
                   {!i.counts_toward_grade && <> <span className="mut8">(practice)</span></>} <span className="mut8">· due {date(i.due_at)}</span>
                 </span>
-                <span className={tone} title={c.tip}>{c.t}{c.note ? ' · ' + c.note : ''}</span>
+                <span className={tone} title={c.tip}>{c.t + (c.note ? ' · ' + c.note : '')}</span>
               </div>
             );
           })}

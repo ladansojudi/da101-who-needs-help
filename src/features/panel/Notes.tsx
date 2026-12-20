@@ -47,7 +47,7 @@ export function Notes({ row }: { row: Row }) {
   };
   return (
     <section className="blk7">
-      <h3 className="lb7">Notes <span>{notes.length || 'none yet'} · shared with {ta} (TA)</span></h3>
+      <h3 className="lb7">Notes <span>{`${notes.length || 'none yet'} · shared with ${ta} (TA)`}</span></h3>
       <div className="nts9">
         {notes.length ? (
           <ul className="nt9-l">{notes.map((n, i) => <NoteItem key={i} note={n} row={row} index={i} />)}</ul>

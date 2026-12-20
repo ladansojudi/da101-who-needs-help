@@ -3,7 +3,7 @@ import { short } from '../lib/logic';
 import { ActButton } from './ActButton';
 import { Icon } from './Icon';
 
-const NAV = [['help', 'Who needs help'], ['home', 'Home'], ['assignments', 'Assignments'], ['grades', 'Grades'], ['people', 'People']];
+const NAV = [['help', 'Weekly review'], ['home', 'Home'], ['assignments', 'Assignments'], ['grades', 'Grades'], ['people', 'People']];
 
 function Bell() {
   const { model, ui, patch } = useStore();

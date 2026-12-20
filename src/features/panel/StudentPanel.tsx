@@ -27,7 +27,7 @@ function PanelNav({ row }: { row: Row }) {
     );
   return (
     <>
-      <span className="pos8">{at + 1} of {list.length}</span>
+      <span className="pos8">{`${at + 1} of ${list.length}`}</span>
       <span className="pn8">
         {arrow(list[at - 1], 'navp', 'Previous', '‹')}
         {arrow(list[at + 1], 'navn', 'Next', '›')}
@@ -66,7 +66,7 @@ export function StudentPanel({ row }: { row: Row }) {
             <h2 className="dw-nm" id="pan7t" tabIndex={-1}>
               {row.st.name} <Pill row={row} />
             </h2>
-            <div className="dw-mt">{k} · {g.name} · TA {g.ta} · Last active {date(row.st.last_active_at!)}</div>
+            <div className="dw-mt">{`${k} · ${g.name} · TA ${g.ta} · Last active ${date(row.st.last_active_at!)}`}</div>
           </div>
         </div>
         <div className="dw-ha">
@@ -80,7 +80,7 @@ export function StudentPanel({ row }: { row: Row }) {
         {!row.withdrawn && <KeyFacts row={row} />}
         {row.facts.length > 0 && (
           <section className="blk7">
-            <h3 className="lb7">Why flagged <span>{model.live(row).length} of {row.facts.length} signals</span></h3>
+            <h3 className="lb7">Why flagged <span>{`${model.live(row).length} of ${row.facts.length} signals`}</span></h3>
             <div className="dw-two">{row.facts.map((f) => <FlagCard key={f.type} row={row} fact={f} />)}</div>
           </section>
         )}

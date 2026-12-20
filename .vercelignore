@@ -1,11 +1,9 @@
-# Only the app files go to the website. Notes and docs stay in the private repo.
+# Only the files needed to build the app go to the website. Notes and docs stay in the private repo.
 /*
 !/index.html
-!/styles.css
-!/app.js
-!/logic.js
-!/research.js
-!/review.js
-!/portraits.js
-!/course.json
+!/package.json
+!/package-lock.json
+!/vite.config.ts
+!/tsconfig.json
 !/vercel.json
+!/src

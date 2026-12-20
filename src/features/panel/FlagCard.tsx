@@ -16,7 +16,7 @@ function Evidence({ row, fact }: { row: Row; fact: Fact }) {
       <>
         <div className="dw-dl">
           {fact.mid && (
-            <div><span>Midterm exam</span><span className="red">{pct(fact.mid.p)} · pass mark 50%</span></div>
+            <div><span>Midterm exam</span><span className="red">{`${pct(fact.mid.p)} · pass mark 50%`}</span></div>
           )}
           {fact.quizzes.map((q) => (
             <div key={q.item.id}><span>{short(q.item.title)}</span><span className="red">{pct(q.p)}</span></div>
@@ -28,8 +28,8 @@ function Evidence({ row, fact }: { row: Row; fact: Fact }) {
   return (
     <>
       <div className="dw-dl">
-        <div><span>Weeks 1 to {model.A.full}</span><span>about {row.avgAll} min a week</span></div>
-        <div><span>Half the class median</span><span>{Math.round(model.A.classMedian / 2)} min a week</span></div>
+        <div><span>{`Weeks 1 to ${model.A.full}`}</span><span>{`about ${row.avgAll} min a week`}</span></div>
+        <div><span>Half the class median</span><span>{`${Math.round(model.A.classMedian / 2)} min a week`}</span></div>
       </div>
       {!row.facts.some((x) => x.type === 'quiet') && <ActivityChart row={row} />}
     </>

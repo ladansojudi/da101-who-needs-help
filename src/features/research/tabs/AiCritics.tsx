@@ -137,7 +137,7 @@ export function AiCritics() {
 {"AI critic, not a real user"}
 </span>
 </div>
-{"17 Dec text is missing. 19 Dec text is word for word in the files. It said: \"thin is fine\", the brief asks for one flow. The person still added a quiet course menu (only \"Who needs help\" works, beyond the brief). Grading stays in the bell, with the trade-off written down."}
+{"17 Dec text is missing. 19 Dec text is word for word in the files. It said: \"thin is fine\", the brief asks for one flow. The person still added a quiet course menu (only \"Weekly review\" works, beyond the brief). Grading stays in the bell, with the trade-off written down."}
 </div>
 <div className="rc">
 <div className="lbl">

@@ -85,7 +85,7 @@ function Quizzes({ r }: { r: Row }) {
       <span className={avg < 0.5 ? 'bad8' : ''} title={`${scores.length} of ${quizzes.length} graded`}>{pct(avg)}</span>
       {low.length > 0 && (
         <span className={low.length >= 2 ? 'sub8 bad8' : 'sub8'} title={low.map((i) => short(i.title)).join(', ')}>
-          {low.length} under 50%
+          {`${low.length} under 50%`}
         </span>
       )}
     </>
@@ -100,8 +100,8 @@ function Online({ r }: { r: Row }) {
   const dropped = r.avgEarly != null && r.avgEarly >= v * 1.5;
   return (
     <>
-      <span className={v < model.A.classMedian / 2 ? 'bad8' : ''}>{v} min</span>
-      {dropped && <span className="sub8">was ~{r.avgEarly}</span>}
+      <span className={v < model.A.classMedian / 2 ? 'bad8' : ''}>{`${v} min`}</span>
+      {dropped && <span className="sub8">{`was ~${r.avgEarly}`}</span>}
     </>
   );
 }
@@ -122,7 +122,7 @@ function NextStep({ r }: { r: Row }) {
   const { model } = useStore();
   if (r.withdrawn) return <Dash />;
   const done = model.state.done[r.st.id];
-  if (done) return <span className="ok9">✓ {done}</span>;
+  if (done) return <span className="ok9">{`✓ ${done}`}</span>;
   if (model.risk(r) === 'Clear') return <Dash text="No action" />;
   return <span className="nx8">{model.action(r).title}</span>;
 }
@@ -162,7 +162,7 @@ export function StudentsTable({ rows }: { rows: Row[] }) {
                       <div>
                         {/* stop the click here, or the row would handle it a second time */}
                         <ActButton act={'row:' + k} className="nm8" onClick={(e) => e.stopPropagation()}>{r.st.name}</ActButton>
-                        <span className="sid8">{k} · {g.name} · {g.ta.split(' ')[0]}</span>
+                        <span className="sid8">{`${k} · ${g.name} · ${g.ta.split(' ')[0]}`}</span>
                       </div>
                     </div>
                   </th>

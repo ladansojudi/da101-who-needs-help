@@ -1,6 +1,6 @@
 // Review guide: a small floating menu for the reviewer, NOT part of Mila's product (our addition).
 // It opens the screen that answers each problem and highlights it. It changes no rule or data.
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { useStore } from '../../app/store';
 import { reviewGroups, type ReviewItem } from '../../data/reviewItems';
 
@@ -93,9 +93,9 @@ export function ReviewGuide({ onResearch }: { onResearch: () => void }) {
             {reviewGroups.map((group, gi) => {
               const on = openGroups.includes(gi);
               return (
-                <div key={group.t} style={{ display: 'contents' }}>
+                <Fragment key={group.t}>
                   <button type="button" className="rvg" aria-expanded={on} onClick={() => setOpenGroups(on ? openGroups.filter((x) => x !== gi) : [...openGroups, gi])}>
-                    <span>{group.t.replace(/^\d+\. /, '')} ({group.items.length})</span>
+                    <span>{`${group.t.replace(/^\d+\. /, '')} (${group.items.length})`}</span>
                     <span className="rvc" aria-hidden="true">{on ? '−' : '+'}</span>
                   </button>
                   {on && group.items.map((it) => (
@@ -104,7 +104,7 @@ export function ReviewGuide({ onResearch }: { onResearch: () => void }) {
                       {!it.go && <> <span className="rvm">not built</span></>}
                     </button>
                   ))}
-                </div>
+                </Fragment>
               );
             })}
           </div>
@@ -120,7 +120,7 @@ export function ReviewGuide({ onResearch }: { onResearch: () => void }) {
             <div className="rvms">
               {item.m.map((mark) => <span className={/not /.test(mark) ? 'rvm rvw-warn' : 'rvm'} key={mark}>{mark}</span>)}
             </div>
-            <div className="rvd">In the log: {item.d}</div>
+            <div className="rvd">{`In the log: ${item.d}`}</div>
             {item.go && <div className="rvd">The highlighted part of the page shows it.</div>}
             <div className="rvnav">
               <button type="button" className="rvl" disabled={!current} onClick={() => show(current - 1)}>‹ Previous</button>

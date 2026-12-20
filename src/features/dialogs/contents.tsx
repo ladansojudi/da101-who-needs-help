@@ -16,8 +16,8 @@ function record(m: Model, k: string): Content {
     title: r.st.name,
     body: (
       <>
-        <p>{k} · {m.group(r).name} · {r.st.status} · Joined {date(r.st.enrolled_on!)}</p>
-        <p>{r.st.email} · Next lab {m.action(r).lab.label}</p>
+        <p>{`${k} · ${m.group(r).name} · ${r.st.status} · Joined ${date(r.st.enrolled_on!)}`}</p>
+        <p>{`${r.st.email} · Next lab ${m.action(r).lab.label}`}</p>
         {D.items.map((i) => {
           const rows = r.byItem[i.id] || [];
           const best = rows.filter((s) => s.status === 'graded').sort((a, b) => b.score! - a.score!)[0];
@@ -64,7 +64,7 @@ function draft(m: Model, to: 'quiz' | 'student' | 'ta', k: string): Content {
     title: 'Email draft',
     body: (
       <>
-        <p>To · {address}</p>
+        <p>{`To · ${address}`}</p>
         <label>Subject<input defaultValue={'DA101 · ' + subject} required /></label>
         <label>Message<textarea rows={11} required defaultValue={body} /></label>
         <small>Simulation only. No email leaves this device.</small>

@@ -12,7 +12,7 @@ import { planPages } from './data/planPages';
 /** Page title, "click outside closes notifications" and "Escape closes the side panel". */
 function useDocumentBehaviour({ ui, patch, run }: Store) {
   useEffect(() => {
-    document.title = (ui.view === 'page' ? planPages[ui.page][0] : 'Who needs help') + ' · DA101';
+    document.title = (ui.view === 'page' ? planPages[ui.page][0] : 'Weekly review') + ' · DA101';
   }, [ui.view, ui.page]);
 
   useEffect(() => {

@@ -37,8 +37,8 @@ export function ActivityChart({ row }: { row: Row }) {
     <>
       <div className="bc8" role="img" aria-label={summary}>
         <div className="bc8p">
-          <i className="ln8" style={{ bottom: height(median) + '%' }}><span>median {median}</span></i>
-          <i className="ln8 h" style={{ bottom: height(half) + '%' }}><span>half {Math.round(half)}</span></i>
+          <i className="ln8" style={{ bottom: height(median) + '%' }}><span>{`median ${median}`}</span></i>
+          <i className="ln8 h" style={{ bottom: height(half) + '%' }}><span>{`half ${Math.round(half)}`}</span></i>
           {points.map((v, i) => (
             <div className="bcol8" key={i}>
               {v == null ? (
@@ -52,7 +52,7 @@ export function ActivityChart({ row }: { row: Row }) {
             </div>
           ))}
         </div>
-        <div className="bx8">{points.map((_, i) => <span key={i}>W{i + 1}</span>)}</div>
+        <div className="bx8">{points.map((_, i) => <span key={i}>{`W${i + 1}`}</span>)}</div>
       </div>
       {caption}
     </>
