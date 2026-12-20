@@ -130,16 +130,16 @@ function history(m: Model): Content {
   const done = Object.entries(m.state.done);
   const graded = Object.keys(m.state.grades);
   return {
-    title: 'Activity log',
+    title: 'History',
     body: (
       <>
-        <p>Current demo actions on this device</p>
+        <p>What you did in this demo, on this device.</p>
         {done.map(([k, v]) => (
           <ActButton act={'open:' + k} className="line" key={k}>{m.get(k).st.name}<span>{v}</span></ActButton>
         ))}
         {graded.map((k) => <p key={k}>{m.get(k).st.name} · Submission reviewed</p>)}
         {m.state.quiz && <p>Quiz review sent to both TAs</p>}
-        {!done.length && !graded.length && !m.state.quiz && 'No actions yet.'}
+        {!done.length && !graded.length && !m.state.quiz && 'Nothing done yet. Emails and check-ins you do here show up in this list.'}
       </>
     ),
   };

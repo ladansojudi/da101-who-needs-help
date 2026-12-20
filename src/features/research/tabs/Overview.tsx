@@ -108,7 +108,7 @@ export function Overview() {
 <div className="l">
 {"Solution in the app"}
 </div>
-{"A short list: \"Act now\" (4 students) and \"To watch\" (1). The group is in each row. We did not time it. "}
+{"A short list: \"Who needs help\" (4 students) and \"Keep an eye on\" (1). The group is in each row. We did not time it. "}
 <span className="tag t-a">
 {"our assumption"}
 </span>
@@ -195,7 +195,7 @@ export function Overview() {
 <div className="l">
 {"Solution in the app"}
 </div>
-{"Same box for every student in \"Act now\": \"Contact [name] today\", buttons \"Email student\" and \"Email TA\". "}
+{"Same box for every student in \"Who needs help\": \"Contact [name] today\", buttons \"Email student\" and \"Email TA\". "}
 <span className="tag t-a">
 {"our assumption"}
 </span>

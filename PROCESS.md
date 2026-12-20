@@ -49,7 +49,7 @@ These are the words of the person, as written in our notes. Some are short on pu
 - Asked the questions that found the first mistakes.
 - Made the three AI critics and pasted their answers.
 - Chose the design: Apple style, where the switch goes, which tabs stay.
-- Decided: no real teacher step (no teacher was available), the same box for all "Act now" students, and what goes beyond the brief.
+- Decided: no real teacher step (no teacher was available), the same box for all "Who needs help" students, and what goes beyond the brief.
 - Reviewed every file before we moved on.
 - Edited canvas screens by hand.
 
@@ -73,6 +73,10 @@ The app was first built in plain JavaScript and then rebuilt in Vite, React and 
 - **AI mistake found this way:** in the plain version, "Email student" and "Email TA" from the side panel opened an empty message, so "Simulate send" did not work. The code filled the first text box on the page, which was the note box. The browser test had not caught it. Fixed in the React version.
 - **Old browser test was out of date:** it still expected two buttons and texts that the app no longer had. We updated it and it passes.
 - **Left out:** an old "Weekly review" layout with a queue, "How it works", "Coordinate with TAs" and "Review signals" was still in the code, but no button led to it.
+
+## Clearer words
+
+The person did not understand "Act now" and "Activity log". We renamed them: the tabs are "Who needs help" and "All students", the labels are "Contact today" and "Keep an eye on", and the log is "History". We added one filter list for work and activity. No teacher has tested these words.
 
 ## What we could not do
 

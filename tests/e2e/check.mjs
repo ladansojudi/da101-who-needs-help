@@ -13,7 +13,7 @@ for(const width of [1366,1024,390]){
 }
 await page.setViewportSize({width:1366,height:768});
 const rows=()=>page.locator('.t8 tbody tr').count(),closePanel=async()=>{await page.keyboard.press('Escape');await page.locator('#pan7').waitFor({state:'detached'})};
-await has('Act now');assert.equal(await rows(),4);
+await has('Who needs help');assert.equal(await rows(),4);
 await click('row:S010');await has('Contact Nour today');await has('No reply yet');assert.equal(await page.locator('text=Open full page').count(),0);
 await click('student:S010');await page.fill('dialog textarea','Edited');await click('send');await has('Emailed student');await click('undo');await closePanel();
 await click('row:S032');await has('Contact Lea today');await click('ta:S032');await click('close');await closePanel();
@@ -23,10 +23,11 @@ await click('bell');await click('quiz');await click('quizdraft');await click('se
 await click('tab:now');await click('row:S015');await click('hide:S015:handin');await has('Signal dismissed');await click('undo');await closePanel();
 await click('tab:everyone');assert.equal(await page.locator('.t8 tbody tr').count(),32);assert(await page.evaluate(()=>{const w=document.querySelector('.sum8');return w.scrollWidth<=w.clientWidth}));await click('row:S008');await has('Aleksandra');await closePanel();
 await click('tab:now');assert.equal(await rows(),4);await click('tab:everyone');for(const [t,n] of [['watch',1],['noflag',26],['left',1],['',32]]){await page.selectOption('#f7',t);assert.equal(await rows(),n)}
+await click('tab:everyone');for(const [t,n] of [['missing',10],['low',3],['quiet',3],['grade',6],['',32]]){await page.selectOption('#w7',t);assert.equal(await rows(),n)}
 await click('tab:everyone');await page.fill('#q7','Ana Jovanović');assert.equal(await page.locator('.t8 tbody tr').count(),2);await page.fill('#q7','');
 await page.selectOption('#g7','G2');assert.equal(await page.locator('.t8 tbody tr').count(),16);await page.selectOption('#g7','');
 for(const p of ['home','assignments','grades','people']){await click('page:'+p);await has('What we plan to put here')}
-await click('list');await click('reset');await click('confirm');await click('tab:now');assert.equal(await rows(),4);
+await click('list');await click('history');await has('History');await click('close');await click('reset');await click('confirm');await click('tab:now');assert.equal(await rows(),4);
 for(const width of [1024,390]){await page.setViewportSize({width,height:768});await click('row:S010');assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await page.waitForTimeout(400);const b=await page.locator('#pan7').boundingBox();assert(b.x+b.width<=width+1);await closePanel()}
 assert.deepEqual(errors,[]);console.log('Browser checks passed');

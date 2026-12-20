@@ -4,7 +4,7 @@ import { Icon } from '../../components/Icon';
 import { date } from '../../lib/format';
 import type { Row } from '../../lib/types';
 
-/** Every "Act now" student gets the same box; only the "why" line changes. */
+/** Every "Contact today" student gets the same box; only the "why" line changes. */
 export function SuggestedStep({ row }: { row: Row }) {
   const { model } = useStore();
   const k = row.st.id;

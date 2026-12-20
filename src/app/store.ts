@@ -47,7 +47,7 @@ function useLiveState<T>(initial: () => T) {
 
 export function useAppStore() {
   const [ui, uiRef, setUi] = useLiveState<Ui>(() => ({
-    view: 'students', page: '', pan: null, panAnim: 'in', closing: false, bell: false, tab: 'now', flt: '', q: '', grp: '',
+    view: 'students', page: '', pan: null, panAnim: 'in', closing: false, bell: false, tab: 'now', flt: '', q: '', grp: '', sig: '',
   }));
   const [demo, demoRef, setDemo] = useLiveState(loadState);
   const [dialog, dialogRef, setDialog] = useLiveState<DialogState | null>(() => null);
@@ -140,8 +140,11 @@ export function useAppStore() {
       case 'bell': patch({ bell: !uiRef.current.bell }); break;
       case 'tab':
         sync(() => {
-          if (['watch', 'noflag', 'left'].includes(k)) patch({ tab: 'everyone', flt: k });
-          else patch({ tab: k, flt: k !== uiRef.current.tab ? '' : uiRef.current.flt });
+          if (['watch', 'noflag', 'left'].includes(k)) patch({ tab: 'everyone', flt: k, sig: '' });
+          else {
+            const { tab, flt, sig } = uiRef.current;
+            patch({ tab: k, flt: k !== tab ? '' : flt, sig: k !== tab ? '' : sig });
+          }
         });
         $('#seg7 .on')?.focus();
         break;
@@ -205,7 +208,7 @@ export function useAppStore() {
     if (dialogRef.current) sync(() => setDialog(null));
     if (a === 'tab' || a === 'open') {
       if (uiRef.current.view !== 'students' || uiRef.current.pan) run('list');
-      if (a === 'tab') patch({ flt: '' });
+      if (a === 'tab') patch({ flt: '', sig: '' });
     }
     run(command);
   }

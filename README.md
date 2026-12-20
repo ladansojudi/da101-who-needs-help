@@ -20,9 +20,10 @@ The app is built with Vite, React and TypeScript. It was first built in plain Ja
 
 ## What you see
 
-- **Act now**: 4 students (Nour, Ivan, Daniel, Lea). Each has the same box: "Contact [name] today", a button "Email student" and a button "Email TA". The "why" line shows facts only.
-- **To watch**: 1 student (Milica).
-- **All students**: 32 in a table. Filters: "No flag" (26) and "Left" (1).
+- **Who needs help**: 4 students (Nour, Ivan, Daniel, Lea). Each has the same box: "Contact [name] today", a button "Email student" and a button "Email TA". The "why" line shows facts only.
+- **Keep an eye on**: 1 student (Milica).
+- **All students**: 32 in a table. Filters: status ("Contact today", "Keep an eye on", "No flag" 26, "Left" 1), "Missing work", "Low results", "Gone quiet", "Waiting for my grade", and group.
+- **History** (bottom of the page): what you did in this demo.
 - **Mark as wrong / Mark as right** for each signal, and **Undo**. The priority is calculated again.
 - **Quiz 4** is shown as a class problem (21 of 28 graded students under 50%). Not as a student problem.
 - **Bell**: 6 Assignment 2 submissions still to grade. These are Mila's task, not missed work.
@@ -44,10 +45,10 @@ From the brief:
 
 Our assumption (no teacher checked these):
 - What "falling behind" means. We use 4 signals: gone quiet, not handing in, low results, always low online.
-- The levels. Urgent: missed exam or project, or missed work plus 2 weeks at 0 minutes. High: 2 kinds of signal. To watch: 1 kind.
+- The levels. Urgent: missed exam or project, or missed work plus 2 weeks at 0 minutes. High: 2 kinds of signal. Keep an eye on: 1 kind.
 - The limit of 50% (it is the pass mark in the data, but using it as a limit is our choice).
 - Quiz 4 rule: more than half under 50%, with at least 10 graded students.
-- The same box for every student in "Act now". Only the "why" line changes.
+- The same box for every student in "Who needs help". Only the "why" line changes.
 - Show facts only. The app does not guess why a student is behind.
 - The top tabs Home, Assignments, Grades and People are plans only ("not built").
 

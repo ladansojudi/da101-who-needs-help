@@ -8,7 +8,7 @@ import type { Row } from '../../lib/types';
 
 const TIPS: Record<string, string> = {
   Student: 'Name, student ID, group and TA. Students with the same name have different IDs.',
-  Status: 'Act now: a missed exam or project, or two kinds of signal. To watch: one signal. Point at a status to see why. Signals: missed deadlines, activity drop, low results, consistently low activity.',
+  Status: 'Contact today: a missed exam or project, or two kinds of signal. Keep an eye on: one signal. Point at a status to see why. Signals: missed deadlines, activity drop, low results, consistently low activity.',
   Missing: 'Past-due graded work with nothing handed in. One missing quiz alone is not a flag, because the lowest quiz is dropped. Point at a number to see the items.',
   Midterm: 'Best attempt. Pass mark 50%. The midterm is 20% of the final grade. Red: missing or under 50%.',
   Quizzes: 'Average of best attempts on graded quizzes. The grey line counts quizzes under 50%; red from 2. Quiz 4 was hard for the whole class and is not counted.',
@@ -34,7 +34,7 @@ const Dash = ({ text = '–' }: { text?: string }) => <span className="mut8">{te
 
 function Status({ r }: { r: Row }) {
   const { model } = useStore();
-  const [label, tone] = { now: ['Act now', 'ph'], watch: ['To watch', 'pw'], left: ['Left course', 'pl'], noflag: ['No flag', 'ok8'] }[model.bucket(r)];
+  const [label, tone] = { now: ['Contact today', 'ph'], watch: ['Keep an eye on', 'pw'], left: ['Left course', 'pl'], noflag: ['No flag', 'ok8'] }[model.bucket(r)];
   const why = r.withdrawn ? 'Left the course on ' + date(r.st.status_changed_on!) + '.' : model.why(r);
   if (!why) return <span className={`p7 ${tone} sm8`}>{label}</span>;
   // the reason is a tooltip on the status (hover or focus); screen readers get it as text

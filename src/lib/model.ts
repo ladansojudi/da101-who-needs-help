@@ -11,11 +11,14 @@ export interface DemoState {
   notes?: Record<string, { by: 'me'; on: string; text: string }[]>;
 }
 export type Bucket = 'now' | 'watch' | 'noflag' | 'left';
-export interface Filters { tab: string; flt: string; q: string; grp: string }
+export interface Filters { tab: string; flt: string; q: string; grp: string; sig: string }
+
+/** Extra filters on "All students". They use what the rules already know. */
+export const WORK_FILTERS = [['missing', 'Missing work'], ['low', 'Low results'], ['quiet', 'Gone quiet'], ['grade', 'Waiting for my grade']] as const;
 
 export const factLabels = { handin: 'Missed deadlines', quiet: 'Activity drop', low: 'Low results', lowact: 'Consistently low activity' };
-export const TABS = [['now', 'Act now'], ['everyone', 'All']] as const;
-export const FLAG_FILTERS = [['now', 'Act now'], ['watch', 'To watch'], ['noflag', 'No flag'], ['left', 'Left']] as const;
+export const TABS = [['now', 'Who needs help'], ['everyone', 'All students']] as const;
+export const FLAG_FILTERS = [['now', 'Contact today'], ['watch', 'Keep an eye on'], ['noflag', 'No flag'], ['left', 'Left']] as const;
 
 export function createModel(D: Course, state: DemoState) {
   const A = analyse(D);
@@ -46,7 +49,12 @@ export function createModel(D: Course, state: DemoState) {
     risks.indexOf(risk(a)) - risks.indexOf(risk(b)) ||
     b.missing.length - a.missing.length ||
     id(a).localeCompare(id(b));
-  const list = (f: Filters) => shown(f).filter(inTab(f)).sort(order);
+  const matches = (r: Row, sig: string) =>
+    sig === 'missing' ? r.missing.length > 0
+    : sig === 'grade' ? r.toGrade.length > 0
+    : !sig || live(r).some((f) => f.type === sig);
+  const list = (f: Filters) =>
+    shown(f).filter(inTab(f)).filter((r) => f.tab !== 'everyone' || matches(r, f.sig)).sort(order);
 
   /** Short reason used in the TA email. */
   const reason = (r: Row) => {
@@ -130,6 +138,6 @@ export function createModel(D: Course, state: DemoState) {
     return p;
   };
 
-  return { D, A, state, id, first, get, live, risk, group, action, nextStep, bucket, pending, midItem, quizItems, classQuiz, shown, list, reason, phrase, why, midterm, cell };
+  return { D, A, state, id, first, get, live, risk, group, action, nextStep, bucket, pending, midItem, quizItems, classQuiz, shown, matches, list, reason, phrase, why, midterm, cell };
 }
 export type Model = ReturnType<typeof createModel>;

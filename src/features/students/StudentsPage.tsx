@@ -8,7 +8,7 @@ import { StudentsTable } from './StudentsTable';
 export function StudentsPage() {
   const { model, ui } = useStore();
   const rows = model.list(ui);
-  const title = ui.tab === 'now' ? 'Act now' : ui.flt ? FLAG_FILTERS.find((f) => f[0] === ui.flt)![1] : 'All students';
+  const title = ui.tab === 'now' ? 'Who needs help' : ui.flt ? FLAG_FILTERS.find((f) => f[0] === ui.flt)![1] : 'All students';
   return (
     <>
       <FilterBar />
@@ -19,7 +19,7 @@ export function StudentsPage() {
         {rows.length ? (
           <StudentsTable rows={rows} />
         ) : (
-          <p className="empty7">{ui.q.trim() || ui.grp ? 'No student matches the search or the group.' : 'No students in this tab.'}</p>
+          <p className="empty7">{ui.q.trim() || ui.grp || ui.sig ? 'No student matches the search or the filters.' : 'No students in this tab.'}</p>
         )}
       </div>
       <PageFooter />

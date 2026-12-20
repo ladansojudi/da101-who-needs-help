@@ -1,6 +1,6 @@
 import { useStore } from '../../app/store';
 import { ActButton } from '../../components/ActButton';
-import { FLAG_FILTERS, TABS } from '../../lib/model';
+import { FLAG_FILTERS, TABS, WORK_FILTERS } from '../../lib/model';
 
 export function FilterBar() {
   const { model, ui, patch } = useStore();
@@ -22,6 +22,14 @@ export function FilterBar() {
             <option value="">All flags</option>
             {FLAG_FILTERS.map(([k, label]) => (
               <option key={k} value={k}>{`${label} (${count(k)})`}</option>
+            ))}
+          </select>
+        )}
+        {ui.tab === 'everyone' && (
+          <select id="w7" aria-label="Filter by work and activity" value={ui.sig} onChange={(e) => patch({ sig: e.target.value })}>
+            <option value="">All work and activity</option>
+            {WORK_FILTERS.map(([k, label]) => (
+              <option key={k} value={k}>{`${label} (${all.filter((r) => model.matches(r, k)).length})`}</option>
             ))}
           </select>
         )}
