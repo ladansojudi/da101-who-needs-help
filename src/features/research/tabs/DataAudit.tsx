@@ -109,6 +109,7 @@ export function DataAudit() {
 {"Result"}
 </h2>
 <table className="s">
+<tbody>
 <tr>
 <th>
 {"Odd case"}
@@ -251,6 +252,7 @@ export function DataAudit() {
 </span>
 </td>
 </tr>
+</tbody>
 </table>
 <br />
 <div className="res">
