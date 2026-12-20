@@ -15,6 +15,8 @@ await page.setViewportSize({width:1366,height:768});
 const rows=()=>page.locator('.t8 tbody tr').count(),closePanel=async()=>{await page.keyboard.press('Escape');await page.locator('#pan7').waitFor({state:'detached'})};
 await has('Who needs help');assert.equal(await rows(),4);
 await click('row:S010');await has('Contact Nour today');await has('No reply yet');assert.equal(await page.locator('text=Open full page').count(),0);
+await page.click('.nt9-add');await page.press('#nt9-in','Escape');assert.equal(await page.locator('#nt9-in').count(),0);assert.equal(await page.locator('#pan7').count(),1);
+await page.click('.nt9-add');await page.fill('#nt9-in','Test note');await page.click('.nt9-s');await has('Test note');assert.equal(await page.locator('.nt9').count(),2);await click('undo');assert.equal(await page.locator('.nt9').count(),1);
 await click('student:S010');await page.fill('dialog textarea','Edited');await click('send');await has('Emailed student');await click('undo');await closePanel();
 await click('row:S032');await has('Contact Lea today');await click('ta:S032');await click('close');await closePanel();
 await click('bell');await click('grades');await page.locator('dialog .line').first().click();await page.locator('[data-act^="reviewed:"]').click();await has('Submission reviewed');

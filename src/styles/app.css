@@ -655,11 +655,15 @@ dialog{border-radius:14px}
 .nt9-t.cl9.open{display:block}
 .nt9-more{background:none;border:0;padding:0;margin-top:2px;color:var(--acc);font-size:13px;min-height:0;cursor:pointer}
 .nt9-e{margin:0;padding:14px 16px;font-size:13.5px;color:var(--lab2)}
-.nt9-f{display:flex;align-items:flex-start;gap:10px;padding:12px 16px;border-top:1px solid var(--sep);background:var(--card,#fff)}
-.nt9-f textarea{flex:1;min-width:0;resize:none;min-height:32px;max-height:160px;padding:6px 10px;border:1px solid var(--sep2);border-radius:8px;font:14px/1.4 inherit;font-family:inherit;color:var(--lab);background:#fff}
+.nt9-top{display:flex;align-items:baseline;justify-content:space-between;margin:0 4px 8px 0}
+.nt9-top .lb7{margin-bottom:0}
+.nt9-add{background:none;border:0;padding:0;min-height:0;color:var(--acc);font-size:13px;font-weight:600;cursor:pointer}
+.nt9-f{padding:12px 16px}
+.nt9-f+.nt9-l,.nt9-f+.nt9-e{border-top:1px solid var(--sep)}
+.nt9-f textarea{display:block;width:100%;margin:0;resize:vertical;min-height:72px;padding:8px 10px;border:1px solid var(--sep2);border-radius:8px;font-size:14px;line-height:1.5;font-family:inherit;color:var(--lab);background:#fff}
 .nt9-f textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(30,110,244,.15)}
-.nt9-s{height:32px;padding:0 12px;font-size:13px;border-radius:8px;display:none}
-.nt9-f.on .nt9-s{display:inline-flex;align-items:center}
+.nt9-bar{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:8px}
+.nt9-who{margin-right:auto;font-size:12px;color:var(--lab3)}
 .nt9-s:disabled{opacity:.4}
 
 /* tables: soft rounded corners, like the cards (20 Dec). The wrapper cannot clip (tooltips need overflow visible), so the corner cells are rounded themselves. */
