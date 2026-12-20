@@ -12,7 +12,8 @@ The AI was my assistant. It wrote drafts and code. I led the work.
 - **I caught AI mistakes:** reasons that are not in the brief, an example screen with made-up names, and a whole page layout changed when I only asked about the chart.
 - **I made the main design choices:** the Apple-style look, the course menu as top tabs, the page names, and the last layout of the extra buttons.
 - **I chose what to remove or leave out:** the extra "To do" page in the side list, a progress bar, a note box for wrong flags, and the activity log.
-- **I ran review rounds with AI critics:** I pasted their answers and decided which advice to follow. They are not real users.
+- **I used AI agents as reviewers:** three AI critics in Claude Duet (Mila, an interviewer, a design mentor). I pasted their answers and decided which advice to follow. They are AI critics, **not user testing**.
+- **I pushed for a better UX review:** I said the screens were not professional yet, and the AI then checked them with a design skill (visual-critique:critique-ux).
 
 ## Start
 
