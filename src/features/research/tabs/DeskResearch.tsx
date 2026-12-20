@@ -15,7 +15,7 @@ export function DeskResearch() {
 {"Why we chose this method"}
 </h2>
 <p>
-{"We have no real teacher. Reading what schools and tools already know is the fastest way to learn what signals matter and what other screens miss. The design mentor (an AI critic) said to keep this short, so we merged the two steps (about 30 minutes). "}
+{"We have no real teacher. Reading what schools and tools already know is the fastest way to learn what signals matter and what other screens miss. The design mentor (an AI critic) said to keep this short, so we merged the two steps. "}
 <span className="tag t-a">
 {"our assumption"}
 </span>
