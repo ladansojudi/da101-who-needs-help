@@ -1,0 +1,34 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict');
+(async()=>{
+const browser=await chromium.launch({channel:'chrome'});
+try{
+const page=await browser.newPage(),errors=[];
+page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(2300);
+await page.goto('file://'+process.cwd()+'/DA101-v2.html');
+const click=a=>page.locator('[data-act="'+a+'"]:visible').first().click(),has=async t=>assert.ok((await page.locator('body').innerText()).includes(t),t);
+for(const width of [1366,1024,390]){
+ await page.setViewportSize({width,height:width===1366?815:768});
+ assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ if(width===1366)await page.screenshot({path:'preview.png',fullPage:false});
+}
+await page.setViewportSize({width:1366,height:768});
+const rows=()=>page.locator('.t8 tbody tr').count(),closePanel=async()=>{await page.keyboard.press('Escape');await page.locator('#pan7').waitFor({state:'detached'})};
+await has('Act now');assert.equal(await rows(),4);
+await click('row:S010');await has('Contact Nour today');await has('No reply yet');assert.equal(await page.locator('text=Open full page').count(),0);
+await click('student:S010');await page.fill('dialog textarea','Edited');await click('send');await has('Emailed student');await click('undo');await closePanel();
+await click('row:S032');await has('Ask the TA to check in tomorrow');await click('ta:S032');await click('close');await closePanel();
+await click('row:S013');await click('grade:S013');await click('reviewed:S013');await has('Offer office hours');await closePanel();
+await click('tab:everyone');await page.selectOption('#f7','watch');await click('row:S027');await click('watch:S027');await page.reload();await click('tab:everyone');await page.selectOption('#f7','watch');await click('row:S027');await has('Check in Mon');await closePanel();
+await click('bell');await click('quiz');await click('quizdraft');await click('send');await click('bell');await click('quiz');await has('Both TAs contacted');await click('close');
+await click('tab:now');await click('row:S015');await click('hide:S015:handin');await has('Signal dismissed');await click('undo');await closePanel();
+await click('tab:everyone');assert.equal(await page.locator('.t8 tbody tr').count(),32);assert(await page.evaluate(()=>{const w=document.querySelector('.sum8');return w.scrollWidth<=w.clientWidth}));await click('row:S008');await has('Aleksandra');await closePanel();
+await click('tab:now');assert.equal(await rows(),4);await click('tab:everyone');for(const [t,n] of [['watch',1],['noflag',26],['left',1],['',32]]){await page.selectOption('#f7',t);assert.equal(await rows(),n)}
+await click('tab:everyone');await page.fill('#q7','Ana Jovanović');assert.equal(await page.locator('.t8 tbody tr').count(),2);await page.fill('#q7','');
+await page.selectOption('#g7','G2');assert.equal(await page.locator('.t8 tbody tr').count(),16);await page.selectOption('#g7','');
+for(const p of ['home','assignments','grades','people']){await click('page:'+p);await has('What we plan to put here')}
+await click('list');await click('reset');await click('confirm');await click('tab:now');assert.equal(await rows(),4);
+for(const width of [1024,390]){await page.setViewportSize({width,height:768});await click('row:S010');assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await page.waitForTimeout(400);const b=await page.locator('#pan7').boundingBox();assert(b.x+b.width<=width+1);await closePanel()}
+assert.deepEqual(errors,[]);console.log('Browser checks passed');
+}finally{await browser.close()}
+})()
