@@ -1,0 +1,72 @@
+# How we worked with AI
+
+Short and honest. Some things were not written down, so some parts are missing. We say where.
+
+## Start
+
+The first prototype was made with Claude Code. This V2 folder is a second version. It reuses the data and the rules, and it has a new layout. Only a few notes of the first prototype are left. The original chat is not here, so we cannot check long prompts word for word.
+
+## Tools
+
+- **Claude** (chat and project threads): problem statement, research, rules, the app, the research pages, the Review guide, the log.
+- **Claude Code**: the first prototype and the local repo.
+- **Codex**: the V2 rebuild (HTML, CSS, JavaScript, tests).
+- **Claude Duet**: three AI critics (Mila, an interviewer, a design mentor). The person pasted their answers by hand.
+- **ChatGPT**: one more review on 20 Dec. Its text is not in our files.
+- **Node** (`node --test`) for the 16 tests. **Playwright and Chrome** for browser checks in earlier rounds. **Headless Chrome** for screenshots.
+- **Canvas pages** for flows and screens. Web pages for desk research.
+
+## Key prompts
+
+These are the words of the person, as written in our notes. Some are short on purpose.
+
+- "professional, not slop, mostly Apple colour palette and style"
+- "make it responsive"
+- "first create a repo on local computer then we will move on github"
+- "did we write it or did the brief give it?" (this question found the first AI mistake)
+- "is desk research enough?"
+- "easy english" (said twice)
+- Turkish, 20 Dec: "put the research inside the app, and also the README and PROCESS, but very simple, easy and clear"
+
+## Where AI was wrong, and how we saw it
+
+- **Invented reasons.** The first problem statement said students "drop out" for four reasons. The brief does not say this. The person asked "did we write it or did the brief give it?". We rewrote it with the brief only.
+- **A guess as a fact.** A sentence said Mila noticed "too late to help". The brief only says she noticed in week 13. The person did not understand the sentence.
+- **Too little research.** The first roadmap used mostly desk research. The person asked if it was enough. We added role-play, a data test and critics.
+- **Invented example screen.** The AI explained the product with made-up names. The person kept asking. We said it is not a decision.
+- **Wrong number.** The class median was 152 in one file and 155 in code. The final value in the app is 157 (weeks 1 to 7, active students). The flags did not change.
+- **Quiz 4 numbers.** One draft counted attempts, not students, and one said 4 students had no grade. The right number is 3 of 31. A critic and a script found it.
+- **A fact not in the data.** "Petar sees Daniel in the lab every week." The data has lab times, not attendance. A fact check found it.
+- **Contrast.** The first Apple colours had 11 contrast failures. The screenshots looked fine. A script found them.
+- **Raw placeholders.** One build showed text like "{b}" on a page. We saw it by reading the code. On 20 Dec we found "{b}" and "{x}" again in the research text and removed them.
+- **Review guide mistakes.** It said "10 days" (the right number is 9) and "exam" (the rule is exam or project). One highlight looked for the wrong words and found nothing. Found in a check of code and data on 20 Dec.
+- **Overwritten work.** An AI update replaced screen files the person had edited by hand on the canvas. We could not bring the edits back.
+- **Too much change.** The AI changed a whole page layout when the person only asked about the chart. We undid it.
+
+## What the person did by hand
+
+- Set the rules: easy English, honesty, save tokens, version names, ask the format first.
+- Asked the questions that found the first mistakes.
+- Made the three AI critics and pasted their answers.
+- Chose the design: Apple style, where the switch goes, which tabs stay.
+- Decided: no real teacher step (no teacher was available), the same box for all "Act now" students, and what goes beyond the brief.
+- Reviewed every file before we moved on.
+- Edited canvas screens by hand.
+
+## What AI did
+
+Wrote the first drafts, the data checks, the rules, the code, the tests and the research pages. The same AI often wrote the code and the tests. That is a weakness.
+
+## Checks we did
+
+- Data: CSV and JSON compared with a script (no differences). Each odd case has a decision and a reason in the log.
+- Rules: 16 tests pass.
+- 20 Dec: we checked the 17 problems against the code and the data. Result: 13 solved, 3 partly solved, 1 not solved. We did this by reading code and running the rules. We did not test with a person.
+
+## What we could not do
+
+- No real teacher or student. AI critics are not user testing.
+- The 15-minute goal is not proved. Nobody was timed.
+- No last-term data, so we cannot show that the 2 failed students would have been found.
+- TA notes are demo text.
+- No test of thresholds with a teacher. All limits are our assumption.
